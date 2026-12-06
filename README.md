@@ -5,7 +5,7 @@ A graduate opens the journey and sees what to do today, where to go, and what co
 ## Start a development session
 
 1. Read the [English implementation brief](docs/HACKATHON-BRIEF.md) for the organizer requirements, all 11 stations, the stadium experience, and the judging rubric. Each section points to its Arabic PDF pages.
-2. Use the [roadmap](docs/ROADMAP.md) for task order and the [source notes](docs/SOURCES.md) for pack and PDF discrepancies.
+2. Use the [roadmap](docs/ROADMAP.md) for task order, the [ceremony plan](docs/CEREMONY-PLAN.md) for attendance, tooling and live features, and the [source notes](docs/SOURCES.md) for pack and PDF discrepancies.
 3. Follow the [shared Claude and ChatGPT instructions](AGENTS.md) to claim a task, verify it, and leave a handoff.
 
 The repository currently contains the development setup and a data check. The first application task establishes the web project and its run command.

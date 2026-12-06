@@ -17,9 +17,9 @@ The first release should let a mock graduate answer “What do I do now?” on a
 | [P1 · Slow connections and load testing](https://github.com/ak-otabek/grad-journey/issues/6) | G1 for baseline, G3 and G4 for final run | Measure cold and repeat visits on a constrained mobile network and record concurrent-user test results for the release build using the targets below. |
 | [G5 · Release rehearsal and live demo](https://github.com/ak-otabek/grad-journey/issues/7) | G3, G4, P1 | Open a live URL on phone, tablet and desktop. Walk through all 11 stations with a test profile and an overridden date. Verify RTL, useful motion, reduced-motion behavior, and a fresh-clone build. Record the URL, commands and tested devices in the README. |
 
-Choose the framework in G1 before its first implementation commit. The guide suggests Next.js or Django. Choose the host when the build target is known.
+G1 will use Next.js, React, TypeScript and npm with a static export. Choose a static host with HTTPS and conditional caching when implementation starts. The [ceremony plan](CEREMONY-PLAN.md) records the tool choices, capacity model, team handoffs and live-feature design.
 
-The data contains overlapping station windows. In G3, record the rule that selects today's station and test the exact opening and closing minutes. Use the PDF's one-time profile questions as the default entry point. After the core journey works, Claude and ChatGPT can choose the creative feature. The current favorite is a pocket card with the next action, seat and countdown.
+The data contains overlapping station windows. In G3, record the rule that selects today's station and test the exact opening and closing minutes. Use the PDF's one-time profile questions as the default entry point. After the core journey works, compare the ceremony-day pocket card and an opt-in arrival welcome that opens the agenda. The latter has a QR/manual fallback and a venue trial in the ceremony plan.
 
 ### Provisional performance targets
 
@@ -27,7 +27,7 @@ These are team planning targets. The guide calls for good performance on a mid-r
 
 - On a cold mobile visit at 1.6 Mbps down, 750 kbps up, 150 ms latency and 4× CPU slowdown, show usable profile questions or personalized instructions within four seconds on at least four of five runs. Rerun with a warm cache and report both sets of timings and transferred bytes. Load optional stadium assets when needed.
 - After the current station loads, disconnect and check that its instructions remain visible. Show a recoverable retry state for an uncached view and verify navigation recovers when the connection returns. The PDFs leave full offline support unspecified.
-- On a local or team-controlled release build, ramp up to 100 concurrent simulated graduates and hold for five minutes. Exercise opening the journey, reading a station, and loading the lightweight map with at least three seconds between each user's actions. Target fewer than 1% failed requests and p95 HTTP response time under one second. Record build, host, tool, commands, sampling and actual results on P1. Revisit the provisional numbers when real traffic estimates arrive.
+- On team-controlled staging, hold at least **20,000 concurrent simulated sessions** for five minutes. Raise the target to cover at least 125% of the confirmed all-in attendance forecast, rounded up to a thousand. Exercise entry, station reads, the lightweight map and any enabled live-agenda refresh. Measure the arrival burst separately. Record achieved sessions, request rate, generator health, cache behavior, errors and HTTP p95 on P1. The release gates are fewer than 1% failed requests and p95 under one second. See the [sizing assumptions and release checks](CEREMONY-PLAN.md).
 
 ## Milestone 2 · Family and operations platform
 
