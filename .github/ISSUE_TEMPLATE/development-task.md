@@ -15,7 +15,7 @@ Who benefits, and what should they be able to do?
 
 ## Dependencies and source
 
-Link the prerequisite issue or pull request and relevant organizer file or roadmap item.
+Link the prerequisite issue or pull request. For an event requirement, give the organizer PDF title and page. For a team choice, record who decided and why.
 
 ## Handoff
 

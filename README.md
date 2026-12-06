@@ -4,9 +4,9 @@ A graduate opens the journey and sees what to do today, where to go, and what co
 
 ## Start a development session
 
-1. Read the [roadmap](docs/ROADMAP.md) for the next task, its dependencies and its acceptance checks.
-2. Read the [source notes](docs/SOURCES.md) before using dates, maps or profile fields. They describe two discrepancies that affect implementation.
-3. Follow the [contributor instructions](AGENTS.md) to claim a task, verify it, and leave a handoff.
+1. Read the [English implementation brief](docs/HACKATHON-BRIEF.md) for the organizer requirements, all 11 stations, the stadium experience, and the judging rubric. Each section points to its Arabic PDF pages.
+2. Use the [roadmap](docs/ROADMAP.md) for task order and the [source notes](docs/SOURCES.md) for pack and PDF discrepancies.
+3. Follow the [shared Claude and ChatGPT instructions](AGENTS.md) to claim a task, verify it, and leave a handoff.
 
 The repository currently contains the development setup and a data check. The first application task establishes the web project and its run command.
 
