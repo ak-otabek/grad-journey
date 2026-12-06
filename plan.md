@@ -18,6 +18,8 @@ NON-TECHNICAL-use-cases:
 		admin can create an action for each type [an actions shows a message, e.g. now the students enter]
 			the message does appear in the app with the timeline AND they reseave an email
 		admin can create a point on the map, and can be assigned an max capacity
+		there is an special node than inheret from the one above, and add a queue so people comes one by one with control of a police man
+			this can be used in case a point gets alot of trafic
 		points should later appear on the map, so the user does not create duplicate points
 		admin can create a path by connecting point and put them in one timeline
 		multiple paths can be assigned to one type and the paths will be picked to make them closer to there families
@@ -26,9 +28,12 @@ NON-TECHNICAL-use-cases:
 	normal users:
 		normal user can sign in, and it needs an email, a new password, and there id or there sons id
 		they will be assigned a path that came clothist to there sons/parents on the graduation day
-		they will only see what they currently have to do (action/path) 
+		they will only see what they currently have to do (action/path)
+		if they encounter a special point(node) they must click next to join the queue 
 		users must login before the graduation start
 		users will get emails by all updates and actions they must take
+	police:
+		control the special nodes(points) like queue
 
 
 
