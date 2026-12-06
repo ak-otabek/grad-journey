@@ -1,0 +1,17 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main, 'setup/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  organizer-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run organizer-pack unit tests
+        run: python3 -m unittest discover -s tests -v
