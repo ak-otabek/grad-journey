@@ -4,7 +4,7 @@ the GOAL:
 
 
 development:
-	- the whole code exist on the repo: https://github.com/ak-otabek/grad-journey, clone it
+	- the whole code exist on the repo: https://github.com/ak-otabek/grad-journey, clone it: https://github.com/ak-otabek/grad-journey
 	- after you finish your work create unit testings and run them, make sure eveything function properly or fix it
 	- after you finish, make sure you edit the testing files at: [todo, create the test file]
 
