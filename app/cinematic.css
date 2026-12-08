@@ -1,0 +1,124 @@
+:root {
+  --spatial-ink:var(--film-ink);
+  --spatial-line:var(--line);
+  --spatial-glass:color-mix(in srgb,var(--film-surface) 83%,transparent);
+}
+body[data-phase=dashboard] #viewport {
+  background:#131e33;
+}
+body[data-phase=dashboard] #scrims {
+  opacity:1;
+  background:linear-gradient(180deg,#0f182aaf,transparent 22%,transparent 73%,#0c14246b),
+    linear-gradient(90deg,#0f182a48,transparent 28%,transparent 74%,#0f182a44);
+}
+body[data-phase=dashboard] #spatial { top:143px; bottom:auto; left:26px; }
+body[data-phase=dashboard] #recenter { left:26px; }
+.dashboard,.tour-card-copy,#mapCard {
+  color:var(--spatial-ink);
+  background:var(--spatial-glass);
+  border:1px solid var(--spatial-line);
+  box-shadow:0 16px 48px #111a;
+  backdrop-filter:blur(20px) saturate(.76);
+}
+.dashboard {
+  top:auto; bottom:60px; left:26px; right:auto; transform:none;
+  width:min(340px,32vw); padding:17px 20px; border-radius:16px;
+}
+.dashboard .next-step {border-color:var(--spatial-line);margin-bottom:5px}
+.dashboard #graduateCollege,.dashboard #riyadhClock,#locationStatus {color:#bfd4f5}
+.dashboard .welcome-kicker,.tour-card-copy .icon {color:#bcd2f3}
+.dashboard .surface {background:#e2edfd10;color:#e9f1fd;border-color:#ffffff30}
+.dashboard .surface:hover {background:#e2edfd25}
+#tourCard {
+  position:fixed; pointer-events:none; overflow:visible;
+  top:50%; right:clamp(20px,4vw,68px); transform:translateY(-46%);
+  width:min(340px,30vw);
+}
+#entranceShot {
+  width:100%; aspect-ratio:16/10; position:relative; border-radius:16px 16px 0 0;
+  border:1px solid #b9cff075; border-bottom:0;
+  background:linear-gradient(180deg,#16243a12,transparent 55%,#0e182a94);
+  box-shadow:0 -10px 40px #1117, inset 0 0 30px #0e172838;
+}
+.tour-card-copy {
+  position:relative; z-index:1; border-radius:0 0 16px 16px;
+  padding:16px 19px 19px; display:grid; grid-template-columns:auto 1fr; gap:3px 9px;
+  align-items:center;
+}
+.tour-card-copy .icon {width:18px;height:18px;}
+.tour-card-copy h2 {font-size:1.28rem;line-height:1.2}
+.tour-card-copy p {grid-column:2; color:#c0d6f6; font-size:.85rem}
+#startTour {
+  grid-column:1/-1; margin-top:10px; color:#111c31;
+  background:#bdd3f4; border:1px solid #cddffb;
+}
+#startTour:hover {background:#d0e1fb}
+body[data-text=true] #entranceShot {display:none}
+body[data-text=true] .tour-card-copy {border-radius:16px}
+body[data-phase=tour] {overflow:hidden;overscroll-behavior:none}
+#tourFade {position:fixed;inset:0;z-index:12;opacity:0;background:var(--film-space);pointer-events:none}
+body[data-phase=tour] #viewport {background:var(--film-deep)}
+body[data-phase=tour] #foreground {opacity:.72}
+body[data-phase=tour] .surface {
+  background:var(--spatial-glass);border-color:var(--line);backdrop-filter:blur(15px) saturate(.8);color:var(--spatial-ink);
+}
+body[data-phase=tour] .instruction {
+  border-color:var(--line);
+  background:var(--spatial-glass);
+  backdrop-filter:blur(19px) saturate(.76);
+}
+@media(max-width:740px){
+  .dashboard {top:auto;left:10px;right:10px;bottom:12px;width:auto;padding:11px 13px;max-height:31dvh}
+  .dashboard .welcome-kicker {margin:0}
+  .dashboard .next-step {display:grid;grid-template-columns:auto 1fr;gap:1px 8px}
+  #nextSchedule,#riyadhClock {grid-column:1/-1}
+  #tourCard {top:auto;transform:none;bottom:34dvh;right:10px;width:min(225px,58vw)}
+  #entranceShot {aspect-ratio:2.3}
+  .tour-card-copy {padding:7px 9px 8px}
+  .tour-card-copy h2 {font-size:1rem}
+  .tour-card-copy p {font-size:.72rem}
+  #startTour {margin-top:4px;min-height:34px}
+}
+/* Keep directions legible while leaving the entrance and ground route visible. */
+body[data-phase=tour]:not([data-text=true]) .shell #instruction {
+  --guide-ink:var(--film-ink);
+  --guide-muted:var(--sub);
+  --guide-accent:var(--film-focus);
+  --guide-rule:var(--line);
+  width:min(394px,35vw);
+  padding:16px 19px 9px;
+  background:linear-gradient(155deg,#152237c4,#162439ed);
+  border:1px solid #c7dbfa47;
+  backdrop-filter:blur(19px) saturate(.79);
+}
+body[data-phase=tour]:not([data-text=true]) #guideFacts {
+  background:#caddfa0c;
+  border:1px solid #c7dbfa20;
+}
+body[data-phase=tour] .shell #instruction:focus-visible {outline-color:var(--film-focus)}
+body[data-phase=tour]:not([data-text=true]) #scrims::after {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 51%,transparent 45%,#0e172857 100%);
+}
+html body[data-phase=tour][data-stop=gate] #waypoint {
+  left:auto;right:max(76px,calc(var(--edge) + 47px));top:calc(var(--tour-head-bottom,90px) + 14px);
+  width:210px;padding:6px 14px;border-radius:14px;
+}
+body[data-phase=tour][data-stop=gate] #waypoint>div {min-height:41px;gap:11px;padding:4px 0}
+body[data-phase=tour][data-stop=gate] #waypoint>div::after {display:none}
+body[data-phase=tour][data-stop=gate] #waypoint small {font-size:.72rem}
+body[data-phase=tour][data-stop=gate] #waypoint strong {font-size:.9rem;margin-top:1px}
+body[data-phase=dashboard] .map-marker:not(.gold) .leader::after {background:#ccdffb;box-shadow:0 0 6px #cbdefb76}
+body[data-phase=dashboard] #graduateName {text-align:start}
+#lockup {width:clamp(180px,33.4vw,500px)}
+#lockup img {filter:brightness(0) invert(1) drop-shadow(0 2px 8px #02081170)}
+@media(max-width:740px){
+  body[data-phase=dashboard] #spatial {top:159px;bottom:auto;left:12px}
+  body[data-phase=tour]:not([data-text=true]) .shell #instruction {
+    width:auto;max-height:37dvh;padding:10px 13px 5px;
+  }
+}
+body[data-overhead] #waypoint,body[data-overhead] #foreground,body[data-overhead] #edge-focus {display:none}
+body[data-phase=dashboard] #spatial .surface,body[data-phase=dashboard] #recenter {
+  background:#162339b8;border-color:#b3c9eb3f
+}

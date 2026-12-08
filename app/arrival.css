@@ -1,0 +1,130 @@
+:root{--arrival-cream:var(--film-ink);--arrival-ink:var(--film-deep);--arrival-blue:var(--film-rim)}
+.welcome{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto 1fr;overflow:auto;color:var(--arrival-cream);background:var(--film-space)}
+#earth{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 76% 19%,var(--film-slate),transparent 57%),var(--film-space);overflow:hidden}
+#earth canvas{display:block;width:100%;height:100%}
+body[data-phase=transition] #welcome{z-index:20;background:transparent;pointer-events:none}
+body[data-phase=transition] .shell{isolation:isolate}
+body[data-phase=transition] #welcome :is(.welcome-body,.welcome-header){display:none}
+body[data-phase=transition] :is(.instruction,.bottom,#seatTool,#waypoint,#foreground,#edge-focus,#profile,#recenter,.skip){display:none}
+.welcome-body,.welcome-header{position:relative;z-index:1}
+.welcome-header{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,5vw,86px);gap:12px}
+.welcome-header>div{display:flex;gap:8px}
+.wordmark{display:block;position:relative;width:clamp(106px,13vw,174px);aspect-ratio:2762/439;overflow:hidden}
+/* Trim the transparent margins of the supplied 3841 × 1369 lockup. */
+.wordmark img{position:absolute;top:0;left:0;width:139.07%;height:auto;transform:translate(-11.51%,-34.18%);filter:brightness(0) invert(1)}
+.welcome-body{display:grid;align-items:center;padding:24px clamp(20px,5vw,86px) clamp(32px,7vh,64px);pointer-events:none}
+.signin{--glass-corner:4%;--glass-edge:128deg;position:relative;width:min(100%,clamp(420px,34.4vw,552px));padding:clamp(25px,3.45vw,55px);border:1px solid #9ab2d651;border-radius:clamp(20px,2vw,32px);background:radial-gradient(ellipse at var(--glass-corner) 0%,#cfddff1c,transparent 44%),linear-gradient(150deg,#335271c4,#070b17e5 68%,#111c30e0);color:var(--film-ink);backdrop-filter:blur(22px) saturate(.8);box-shadow:inset 0 0 25px #a8cafa14,0 20px 60px #0005;pointer-events:auto}
+.signin:dir(rtl){--glass-corner:96%;--glass-edge:232deg}
+.signin::before{content:"";position:absolute;inset:-1px;padding:1px;border-radius:inherit;background:linear-gradient(var(--glass-edge),#b6cceec4,transparent 31%,#abc3e55e 56%,transparent 72%);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.welcome-kicker{font-size:.82rem;font-weight:800;color:var(--arrival-blue);margin:0 0 8px}
+.signin .welcome-kicker{font-size:clamp(.82rem,1.12vw,1rem);color:var(--accent);margin-bottom:clamp(12px,1.3vw,20px)}
+.signin h1{font-size:clamp(2.65rem,4.9vw,4.7rem);line-height:1.01;letter-spacing:-.04em}
+[lang=en] .signin h1{max-inline-size:11ch}
+[lang=ar] .signin h1{letter-spacing:0;line-height:1.15}
+.signin-description{margin:clamp(12px,1.5vw,22px) 0 clamp(22px,2.55vw,38px);line-height:1.48;font-size:clamp(1rem,1.28vw,1.18rem);color:#e1ecfc}
+.signin label{display:block;font-weight:700;margin-bottom:6px}
+.signin-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.signin input{width:100%;min-height:clamp(46px,3.5vw,56px);border:1px solid #bed4f4;border-radius:9px;background:#131f34;color:inherit;padding:8px 11px}
+.signin input[aria-invalid=true]{border-color:#a9c1e3}
+#signInMessage{font-size:.85rem;line-height:1.35;margin:8px 0;color:#bad0f1}
+#signInMessage:empty{margin:0}
+#matchingProfiles{display:grid;gap:6px}
+#matchingProfiles:empty{display:none}
+.arrival-primary,.dashboard .surface,.signin .surface{min-height:44px;padding:8px 13px;border-radius:8px;font-weight:800}
+.arrival-primary{border:1px solid var(--arrival-blue);background:var(--arrival-blue);color:var(--film-ink)}
+.arrival-primary:hover{background:#2a405c}
+.dashboard .surface{border:1px solid #859fc4;background:#dbe8fc;color:var(--arrival-ink)}
+.dashboard .surface:hover{background:#cddffb}
+.signin .surface{border-color:#aec5e768;background:#9db5d915;color:#e5eefd}
+.signin .surface:hover{background:#9db5d935}
+.signin .arrival-primary{border-color:#a8cafa;background:var(--film-focus);color:var(--film-deep);padding-inline:clamp(12px,1.35vw,21px)}
+.signin .arrival-primary:hover{background:#c8dcff}
+#welcome :focus-visible{outline-color:var(--film-focus)}
+#dashboard button:focus-visible,#mapCard button:focus-visible{outline-color:#506d93}
+#sampleProfile{margin-top:clamp(17px,2.15vw,32px)}
+#arrivalTransition{position:fixed;z-index:21;inset:0;display:grid;place-items:center;pointer-events:none}
+#lockup{width:clamp(158px,24vw,360px);opacity:0}
+#lockup img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 9px #02081177)}
+#skipArrival{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));inset-inline-end:max(20px,env(safe-area-inset-right));pointer-events:auto;min-height:44px}
+.earth-credit{display:none;position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));max-width:min(58vw,520px);font-size:.7rem;line-height:1.3;color:#f0f6fe;text-shadow:0 1px 4px #010109}
+html[dir=rtl] .earth-credit{left:auto;right:max(20px,env(safe-area-inset-right))}
+#arrivalTransition[data-regional] .earth-credit{display:block}
+.earth-credit a{color:inherit;pointer-events:auto}
+body[data-phase=welcome] .shell,body[data-phase=welcome] #viewport,
+body[data-phase=dashboard] .instruction,body[data-phase=dashboard] .bottom,body[data-phase=dashboard] #seatTool,body[data-phase=dashboard] #waypoint,
+body[data-phase=dashboard] #foreground,body[data-phase=dashboard] #edge-focus,body[data-phase=dashboard] #profile,body[data-phase=dashboard] .skip,
+body[data-phase=welcome] .skip,body[data-phase=transition] .skip{display:none}
+body[data-phase=dashboard] #scrims{opacity:.28}
+body[data-phase=dashboard] #spatial{inset-inline:auto;left:21px;top:auto;bottom:34px}
+body[data-phase=dashboard] #recenter{inset-inline:auto;left:21px}
+.dashboard{position:fixed;z-index:2;pointer-events:auto;top:50%;right:clamp(19px,4vw,65px);transform:translateY(-43%);width:min(364px,36vw);padding:24px;background:var(--arrival-cream);color:var(--arrival-ink);border-radius:19px;box-shadow:0 15px 70px #17253b5b;max-height:calc(100dvh - 115px);overflow:auto}
+#graduateName{font-size:clamp(1.68rem,3vw,2.3rem);line-height:1.12}
+#graduateCollege{margin:5px 0 13px;line-height:1.35}
+.next-step{border-top:1px solid #aac1e3;padding-top:12px;margin:0 0 14px}
+#nextStation{font-size:1.22rem;font-weight:800;line-height:1.18}
+#nextSchedule{font-size:.88rem;line-height:1.35;margin:5px 0 3px}
+#riyadhClock{font-size:.75rem;color:#385172}
+#startTour{width:100%;font-size:1.06rem}
+.dashboard-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dashboard-actions .surface{min-height:36px;font-size:.78rem;padding:5px 8px;white-space:normal}
+#locationStatus{font-size:.78rem;line-height:1.28;margin-top:8px}
+#locationStatus:empty{display:none}
+#labels .marker[type=button]{pointer-events:auto;text-align:center;border:0;background:transparent;padding:0;font:inherit}
+#labels .marker[aria-pressed=true] .name{border-color:#89a3c8;box-shadow:0 0 0 2px #89a3c890,0 5px 14px #0006}
+#labels .marker .name{white-space:nowrap}
+#mapCard{position:fixed;z-index:3;pointer-events:auto;top:128px;left:clamp(15px,5vw,70px);width:min(290px,calc(100% - 32px));padding:16px 18px;border-radius:14px;background:var(--arrival-cream);color:var(--arrival-ink);box-shadow:0 10px 34px #0c132362}
+#mapCard h2{font-size:1.17rem;margin-inline-end:48px}
+#mapCard p{font-size:.86rem;line-height:1.38;margin:9px 0 13px}
+#closeMapCard{position:absolute;top:9px;inset-inline-end:9px;background:#243954;min-height:40px}
+#mapCardOpen{min-height:37px;font-size:.85rem}
+#pauseWalk{min-height:42px;padding:4px 10px}
+#presenter,#campusMap,#welcomePresenter{white-space:nowrap}
+@media(max-width:740px){
+ .welcome-header{padding:15px 14px}
+ .welcome-header button{font-size:.78rem;padding-inline:8px}
+ .welcome-body{align-items:end;justify-items:center;padding:22px 15px max(24px,env(safe-area-inset-bottom))}
+ .signin{width:min(100%,420px);padding:21px;border-radius:19px}
+ .signin h1{font-size:clamp(2.4rem,10vw,3.3rem)}
+ [lang=en] .signin h1{max-inline-size:none}
+ .dashboard{top:auto;bottom:max(9px,env(safe-area-inset-bottom));right:9px;left:9px;width:auto;transform:none;padding:13px 15px;max-height:48dvh;border-radius:14px}
+ #graduateName{font-size:1.45rem}
+ #graduateCollege{font-size:.85rem;margin:3px 0 6px}
+ .dashboard .welcome-kicker{font-size:.71rem;margin-bottom:3px}
+ .next-step{padding-top:6px;margin-bottom:8px}
+ #nextStation{font-size:1.03rem}
+ #nextSchedule{font-size:.75rem;margin:3px 0 0}
+ #riyadhClock{font-size:.69rem}
+ #startTour{min-height:39px;font-size:.94rem}
+ .dashboard-actions{margin-top:6px;gap:4px}
+ .dashboard-actions .surface{min-height:33px;font-size:.71rem;padding:4px 6px}
+ body[data-phase=dashboard] #spatial{left:12px;top:132px;bottom:auto}
+ body[data-phase=dashboard] #recenter{left:12px;top:82px}
+ #mapCard{top:127px;left:8px}
+ .tools #presenter,.tools #campusMap{font-size:.73rem;padding-inline:7px}
+}
+@media(max-width:410px){.top .brand small,.tools #directory,.tools #profile{display:none}}
+@media(max-aspect-ratio:19/20){
+ body[data-phase=welcome] #earth::after{content:"";position:absolute;inset:0;background:linear-gradient(#060a15d9,transparent 18%);pointer-events:none}
+}
+@media(min-width:741px) and (max-aspect-ratio:19/20){
+ .welcome-body{align-items:end;padding-block-end:clamp(44px,12vh,140px)}
+}
+@media(prefers-reduced-motion:reduce){#earth,#lockup{animation:none!important;transition:none!important}}
+body[data-phase=dashboard] #world canvas{pointer-events:auto;touch-action:none;cursor:grab}
+body[data-phase=dashboard] #world canvas:active{cursor:grabbing}
+.seating-diagram{display:block;width:100%;height:auto;max-height:220px;margin:12px 0;background:#18273e;border-radius:9px}
+#campusMap{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:740px){#campusMap .map-caption{display:none}#campusMap{justify-content:center;width:40px}}
+@media(max-width:520px){
+ body:has(#pauseWalk:not([hidden])) .journey-meta{visibility:hidden}
+ #pauseWalk{font-size:.75rem;min-height:36px;max-width:104px}
+}
+#graduateName:focus{outline:none}
+.welcome button,.dashboard button{box-shadow:none}
+#gateHotspot{position:absolute;z-index:2;pointer-events:auto;border:0;border-radius:10px;background:transparent;padding:0}
+#gateHotspot[aria-pressed=true]{outline:2px solid #89a3c8}
+#gateHotspot:focus-visible{outline:2px solid #b7ceef}
+.navigation #pauseWalk{width:auto;white-space:nowrap}
+.seat-figure{margin:0 0 12px}
+.seat-figure figcaption{font-size:.78rem;color:#c7dbfa}
+#mapStatus{font-size:.78rem;margin-top:8px;color:#385172}

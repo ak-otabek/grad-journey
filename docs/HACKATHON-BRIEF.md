@@ -30,7 +30,7 @@ The order follows **track brief p. 3**. The station content and schedule are in 
 
 The minimum is a clear, interactive 2D stadium plan. Highlight the graduate's assigned college area. Show the route from entry to assembly and seating, then animate the procession to the stage. The graduate can zoom and rotate the map. An explorable 3D stadium is an enhancement. Use Three.js for any 3D implementation and provide a lighter experience on slower phones. Test the experience on phone, tablet and desktop. **Track brief pp. 4–7. Technical guide pp. 4–6, 8–13.**
 
-The track brief describes returning to the seat after receiving the certificate (p. 5). The technical guide's course diagram continues to an exit (p. 10). Show the route to the stage in both cases. For the certificate station use the track brief's return-to-seat sequence, and use the assigned exit in the after-ceremony station. Keep this interpretation visible in the stadium issue for review.
+The track brief describes returning to the seat after receiving the certificate (p. 5). The technical guide's course diagram continues to an exit (p. 10). The certificate station offers an animated return-to-seat preview in its stage instructions. The main tour continues from the certificate to Station 11, which shows the graduate's assigned departure. The stage and return routes are schematic. Keep this interpretation visible in the stadium issue for review.
 
 ## Submission and scoring
 
