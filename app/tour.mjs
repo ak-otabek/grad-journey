@@ -69,6 +69,10 @@ const tourHeader=document.querySelector('.top');
 let world,practice=null,lastBeat=-1,index=0,stops=makeStops(profile,practice);
 let lastFrame=0,heroProgress=0,stationProgress=.5,detour=null,railOffsets;
 let stationLandedAt=0;
+// Arrival push-in for stations reached without walking: how long, and how
+// much wider and further back the camera starts before settling.
+const ARRIVAL_MS=1150,ARRIVAL_WIDEN=.075,ARRIVAL_PULLBACK=.07;
+let arrivalPushAt=null,lastLanded=-1;
 let chapterLinks=[],pendingFocus=null,offsetTimer=0,mode='',panelSource=null;
 let facilityModule;
 let zoom=0;
@@ -113,7 +117,15 @@ const travel=createScrollTravel({
   },
   onProgress:schedule,
   onLand:(to,args)=>{
+    const walked=Math.abs(to-lastLanded)===1&&!!stops[Math.max(to,lastLanded)]?.walkDistance;
+    const changed=to!==lastLanded;
+    lastLanded=to;
     index=to;stationLandedAt=performance.now();setStopUI();schedule();
+    // Stations reached by a cut, not a walk, settle in with a slight push-in.
+    arrivalPushAt=changed&&!walked&&!args.entry&&phase()==='tour'&&!reduce()&&!textMode?stationLandedAt:null;
+    if(arrivalPushAt!==null){
+      $('world').firstElementChild?.animate([{opacity:.35},{opacity:1}],{duration:380,easing:'ease-out'});
+    }
     stageRevealAt=null;
     if(args.stageArrival&&!isTravelBlocked()){
       stageRevealAt=stationLandedAt+((reduce()||textMode)?0:260);
@@ -318,6 +330,16 @@ function draw(now){
       // Keep the aisle arrow below the guide and lift the close-up folio above the dock.
       pose.shiftY=-.151+.141*ease(seat)+.172*ease(stage);
     }
+    if(arrivalPushAt!==null&&!detour){
+      const t=clamp((now-arrivalPushAt)/ARRIVAL_MS,0,1);
+      const remaining=(1-t)**3;
+      if(t<1){
+        const [ex,ey,ez]=pose.eye,[lx,ly,lz]=pose.look,back=1+ARRIVAL_PULLBACK*remaining;
+        pose={...pose,fov:pose.fov*(1+ARRIVAL_WIDEN*remaining),
+          eye:[lx+(ex-lx)*back,ly+(ey-ly)*back,lz+(ez-lz)*back]};
+        schedule();
+      }else arrivalPushAt=null;
+    }
     const sceneStop=display===current()?interactiveStop(display):display;
     const travelLeg=Number.isFinite(pose.distance)?stops[Math.ceil(sample)]:null;
     const routeGuide=travelLeg?.incomingGuide??sceneStop;
@@ -439,7 +461,8 @@ function showDashboard({focus=false}={}){
 }
 function landTour(station){
   setPhase('tour');
-  seek(station,{focus:true,instant:true});
+  // Entering the tour has its own fade; the arrival push-in is for moves within it.
+  seek(station,{focus:true,instant:true,entry:true});
 }
 function settleMotion(){
   document.body.toggleAttribute('data-reduced-motion',reduce());
