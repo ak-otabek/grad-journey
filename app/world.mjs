@@ -15,14 +15,31 @@ import { buildStationVignettes } from './station-vignettes.mjs';
 const cameraVector = new THREE.Vector3();
 const target = new THREE.Vector3();
 
+// Point and spot lights only reach part of the scene (they have a range, a
+// cone, or are switched off), yet every lit pixel runs the full lighting model
+// for each of them. Skip a light where it contributes exactly nothing: its
+// colour is zero there, so the result is identical and phone GPUs do far less.
+(function skipUnlitPixels(){
+  const chunk=THREE.ShaderChunk.lights_fragment_begin;
+  const start=chunk.indexOf('#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )');
+  const end=chunk.indexOf('#if ( NUM_SUN_LIGHTS > 0 )')>start?chunk.indexOf('#if ( NUM_SUN_LIGHTS > 0 )'):chunk.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
+  const call='\t\tRE_Direct( directLight,';
+  if(start<0||end<start)return;
+  const section=chunk.slice(start,end);
+  if(section.split(call).length!==3)return;
+  THREE.ShaderChunk.lights_fragment_begin=chunk.slice(0,start)+section.replaceAll(call,'\t\tif ( directLight.visible ) RE_Direct( directLight,')+chunk.slice(end);
+})();
+
 
 function skyDome(){
   const sky = new THREE.Mesh(new THREE.SphereGeometry(530,36,20), new THREE.ShaderMaterial({
-    side:THREE.BackSide, depthTest:false, depthWrite:false, fog:false,
+    // Drawn after the opaque scene at the far plane, so the sky shader only
+    // runs on pixels where the sky is actually visible.
+    side:THREE.BackSide, depthTest:true, depthFunc:THREE.LessEqualDepth, depthWrite:false, fog:false,
     uniforms:{night:{value:0}, entrance:{value:0}, horizon:{value:new THREE.Color(0x93897e)}},
     vertexShader:`
       varying vec3 v;
-      void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+      void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}
     `,
     fragmentShader:`
       varying vec3 v; uniform float night, entrance; uniform vec3 horizon;
@@ -62,7 +79,8 @@ function skyDome(){
     `
   }));
   sky.name='Atmosphere';
-  sky.renderOrder=-1000;
+  // After the regular opaque objects (0), before route overlays and markers (1+).
+  sky.renderOrder=.5;
   return sky;
 }
 function gateLighting() {
