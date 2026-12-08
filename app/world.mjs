@@ -9,6 +9,12 @@ import { createMapGrade } from './map-grade.mjs';
 import { renderCampusCutout } from './campus-cutout.mjs';
 import { createPhotoCampus, redrawPoint } from './photo-campus.mjs';
 import { buildStationVignettes } from './station-vignettes.mjs';
+import { createLocationTrail } from './location-trail.mjs';
+import { ARRIVAL_WALK, campusGround } from './campus-geo.mjs';
+
+// The arrival walk reaches East Gate 3 at [90, 32].
+const GATE_INDEX=ARRIVAL_WALK.findIndex(([x,z])=>x===90&&z===32);
+const BEACON_STOPS=new Set(['entrance','seating','aisle']);
 
 
 
@@ -267,6 +273,9 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
   dotEdge.renderOrder=20;dot.renderOrder=21;accuracy.renderOrder=19;
   accuracy.rotation.x=-Math.PI/2;
   scene.add(accuracy,dotEdge,dot);
+  const trail=createLocationTrail(THREE);
+  scene.add(trail.mesh);
+  let seatBeacon=false;
   const parts=await Promise.allSettled([import('./approach.mjs'),import('./bowl.mjs'),import('./diploma.mjs')]);
   const aerial=parts[0].status==='fulfilled'
     ? await parts[0].value.loadCampusAerial(THREE).catch(error=>console.warn('Campus imagery unavailable',error))
@@ -368,11 +377,29 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
     // Keep the atmosphere inside the far plane from every campus viewpoint.
     sky.position.copy(camera.position);
     camera.lookAt(...pose.look);camera.updateProjectionMatrix();camera.updateMatrixWorld();
-    route.children[0]?.userData.faceDestination?.(camera,seatMarker);
+    // Once through the gate, a large beacon hovers over the graduate's seat
+    // area until the regular seat marker takes over at the aisle.
+    seatBeacon=!seatMarker&&!editorial&&!!routeGuide.seatTarget&&BEACON_STOPS.has(stop.key);
+    route.children[0]?.userData.faceDestination?.(camera,seatMarker||seatBeacon,seatBeacon);
     dot.visible=dotEdge.visible=accuracy.visible=pulse.visible=!!location&&!editorial;
+    trail.sample(null);
     if(location){
       const [x,y,z]=cutoutMap?redrawPoint(location.point):location.point;
       const size=Math.max(.4,Math.min(12,camera.position.distanceTo(new THREE.Vector3(x,y,z))*.012));
+      if(cutoutMap&&!editorial){
+        // Join the mapped arrival walk at its nearest point, then follow it to the gate.
+        const [lx,,lz]=location.point;
+        let nearest=0;
+        ARRIVAL_WALK.slice(0,GATE_INDEX+1).forEach(([wx,wz],i)=>{
+          if(Math.hypot(wx-lx,wz-lz)<Math.hypot(ARRIVAL_WALK[nearest][0]-lx,ARRIVAL_WALK[nearest][1]-lz))nearest=i;
+        });
+        const lift=1;
+        const points=[[x,y+lift,z],...ARRIVAL_WALK.slice(nearest,GATE_INDEX+1).map(([wx,wz])=>{
+          const [px,py,pz]=redrawPoint([wx,campusGround(wx,wz),wz]);
+          return [px,py+lift,pz];
+        })];
+        trail.sample(points,camera.position.distanceTo(dot.position)*.0042,time);
+      }
       accuracy.position.set(x,y+.35,z);
       accuracy.scale.setScalar(Math.min(location.accuracy,240));
       dot.position.set(x,y+size,z);
@@ -421,7 +448,7 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
     const gateVisible=destination.group.visible;
     const seatArrow=route.children[0]?.userData.faceDestination;
     const previousSky=sky.position.clone();
-    const locationMeshes=[dot,dotEdge,accuracy,pulse];
+    const locationMeshes=[dot,dotEdge,accuracy,pulse,trail.mesh];
     const locationVisible=dot.visible;
     const previousLighting=[lights.sun.intensity,lights.hemi.intensity,sky.material.uniforms.entrance.value,gateLights.visible];
     const colors=[scene.fog.color,lights.sun.color,lights.hemi.groundColor,sky.material.uniforms.horizon.value];
@@ -451,7 +478,7 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
     [lights.sun.intensity,lights.hemi.intensity,sky.material.uniforms.entrance.value,gateLights.visible]=previousLighting;
     colors.forEach((color,index)=>color.copy(previousColors[index]));
     destination.group.visible=gateVisible;
-    seatArrow?.(camera,lastSeatMarker);
+    seatArrow?.(camera,lastSeatMarker||seatBeacon,seatBeacon);
     sky.position.copy(previousSky);
   }
   // Compile every shader and upload the dashboard's textures and geometry while

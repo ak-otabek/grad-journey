@@ -236,7 +236,7 @@ async function main() {
       await page.waitForTimeout(700);
       const t3 = await now();
       r.moves.push({from: 'celebration', to: await page.evaluate(() => window.kfupmTour.getState().id), ...(await seg(t2, t3)), longTasks: await longTasksBetween(t2, t3)});
-      continue;
+      break; // The certificate returns to the dashboard.
     }
     if (await page.locator('#panel').isVisible()) break;
     await profileStart();

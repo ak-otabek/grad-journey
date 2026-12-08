@@ -377,8 +377,10 @@ async function main(){
       await click(page,'celebrationReplay');
       await by(page,'celebrationNext').waitFor({state:'visible'});
       await by(page,'celebrationNext').press('Enter');
-      await stop(page,'after');
+      await bodyPhase(page,'dashboard');
       assert(!await by(page,'celebration').isVisible());
+      await page.evaluate(()=>window.kfupmTour.seek('after'));
+      await stop(page,'after');
       for(let i=0;i<3;i++){
         await wheelAtScene(page,1000);
         await page.waitForTimeout(300);
@@ -421,7 +423,8 @@ async function main(){
       await by(page,'celebrationNext').waitFor({state:'visible'});
       assert.equal(await by(page,'celebration').getAttribute('data-reveal-state'),'revealed');
       assert(!await by(page,'celebrationReplay').isVisible());
-      await by(page,'celebrationNext').press('Enter');await stop(page,'after');
+      await by(page,'celebrationNext').press('Enter');await bodyPhase(page,'dashboard');
+      await page.evaluate(()=>window.kfupmTour.seek('after'));await stop(page,'after');
       await contains(page,'guideProfile','رهف');
       for(let i=0;i<3;i++)await swipe();
       assert.equal((await get(page)).id,'after');

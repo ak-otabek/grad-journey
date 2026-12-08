@@ -175,11 +175,35 @@ export function buildGateRoute(THREE,points,{campus=false,seatTarget}={}){
     landing.position.set(seatTarget.point[0],points.at(-1)[1]+.036,seatTarget.point[2]);
     landing.renderOrder=4;
     group.add(landing,arrow);
-    group.userData.faceDestination=(camera,visible)=>{
-      arrow.visible=landing.visible=visible;
+    // beacon: the large seat arrow shown from the entrance, drawn over the
+    // stands so it stays visible from across the stadium.
+    // When the seat is outside a narrow (portrait) view, the beacon rides the
+    // screen edge and turns sideways to point toward it.
+    const seat=new THREE.Vector3(),local=new THREE.Vector3();
+    group.userData.faceDestination=(camera,visible,beacon=false)=>{
+      arrow.visible=visible;
+      landing.visible=visible&&!beacon;
       if(!visible)return;
+      for(const part of arrow.children)part.material.depthTest=!beacon;
+      const {point,practice}=arrow.userData.destination;
+      seat.set(point[0],point[1]+(practice?1.08:.68)*(beacon?2.2:1),point[2]);
+      arrow.position.copy(seat);
+      arrow.rotation.z=0;
+      if(beacon){
+        camera.updateMatrixWorld();
+        local.copy(seat).applyMatrix4(camera.matrixWorldInverse);
+        const tanY=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),tanX=tanY*camera.aspect;
+        const depth=-local.z,edge=.72;
+        if(depth<1||Math.abs(local.x)>depth*tanX*edge){
+          const side=Math.sign(local.x)||1,d=Math.max(10,Math.min(40,Math.hypot(local.x,local.z)));
+          const y=-.5*tanY*d; // below the stop card, above the tour controls
+          arrow.position.copy(local.set(side*d*tanX*edge,y,-d)).applyMatrix4(camera.matrixWorld);
+          arrow.rotation.z=side*Math.PI/2;
+        }
+      }
       arrow.rotation.y=Math.atan2(camera.position.x-arrow.position.x,camera.position.z-arrow.position.z);
-      arrow.scale.setScalar(Math.max(.65,Math.min(1.5,camera.position.distanceTo(arrow.position)/4)));
+      const distance=camera.position.distanceTo(arrow.position);
+      arrow.scale.setScalar(beacon?Math.max(3,Math.min(24,distance*(arrow.rotation.z?.2:.14))):Math.max(.65,Math.min(1.5,distance/4)));
     };
     group.userData.seatTarget=arrow.userData.destination;
   }

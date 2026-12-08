@@ -146,7 +146,8 @@ const stage=mountCelebration({
   reduced:()=>reduce()||textMode,
   language:getLanguage,
   graduate:()=>({name:profile.name,college:getLanguage()==='ar'?profile.college:englishCollege(profile)}),
-  onContinue:()=>seek('after',{focus:true,source:'stage-continue'}),
+  // The certificate closes the journey: continuing returns to the dashboard.
+  onContinue:()=>showDashboard({focus:true}),
   onGuide:instructions
 });
 function store(){
