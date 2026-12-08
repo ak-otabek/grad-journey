@@ -182,8 +182,12 @@ async function main(){
         assert(b[1]>=0&&b[3]<=391,String(b));
         if(b[0]!=='locate')assert(b[2]>=0&&b[4]<=845,String(b));
       }
-      await by(page,'textJourney').tap();await bodyPhase(page,'tour');await stop(page,'gate');
-      assert.equal((await get(page)).textMode,true);
+      // "From the start" opens station 1; the text view now lives in the menu.
+      await by(page,'fromStart').tap();await bodyPhase(page,'tour');await stop(page,'graduation-status');
+      await by(page,'more').tap();
+      await page.locator('#panelBody button').filter({hasText:/Text view and instructions|العرض النصي والتعليمات/}).tap();
+      await page.waitForFunction(()=>window.kfupmTour.getState().textMode===true);
+      if(await by(page,'panel').isVisible())await by(page,'closePanel').tap();
       const timeline=await page.locator('#timeline button').all();assert.equal(timeline.length,11);
       for(const item of timeline){
         await item.tap();
@@ -458,9 +462,10 @@ async function main(){
       await page.locator('#sampleProfile').tap({timeout:45000});
       await page.waitForFunction(()=>document.body.dataset.phase==='dashboard',null,{timeout:45000});
       const textReadyMs=Date.now()-since;
-      await click(page,'demoDate');await click(page,'textJourney');
-      try{await bodyPhase(page,'tour');await stop(page,'gate');}
-      catch{throw new Error('Expected the arrival-day text tour; got '+JSON.stringify(await get(page)));}
+      // Before the 3D campus is ready, "From the start" opens station 1 as text.
+      await click(page,'demoDate');await click(page,'fromStart');
+      try{await bodyPhase(page,'tour');await stop(page,'graduation-status');}
+      catch{throw new Error('Expected the tour from station 1; got '+JSON.stringify(await get(page)));}
       await page.waitForFunction(()=>window.kfupmTour?.getState().worldReady,null,{timeout:45000});
       return {textReadyMs,mapReadyMs:Date.now()-since,downMbps:1.5,upMbps:.5,latencyMs:150};
     });

@@ -11,7 +11,7 @@ const copy = {
   invalid:['لم نجد هذا الرقم في الملفات التجريبية. جرّب s202077581 أو استخدم ملفًا تجريبيًا.','That ID isn’t in the demo. Try s202077581 or use a sample profile.'],
   match:['هذا الرقم التجريبي مشترك بين ملفّين. اختر ملفك.','This demo ID matches two profiles. Choose a profile.'],
   hello:['مرحبًا بك','Welcome'], profileLabel:['ملف الخريج','Graduate profile'],
-  assignedZone:['منطقة الجلوس','Seating zone'], assignedSeat:['الصف والمقعد','Row and seat'], entrance:['البوابة الشرقية ٣','East Gate 3'], venue:['الاستاد الرياضي · مبنى ٣٦','Sports Stadium · Building 36'], start:['ابدأ الجولة','Start tour'], text:['الجولة النصية','Text tour'],
+  assignedZone:['منطقة الجلوس','Seating zone'], assignedSeat:['الصف والمقعد','Row and seat'], entrance:['البوابة الشرقية ٣','East Gate 3'], venue:['الاستاد الرياضي · مبنى ٣٦','Sports Stadium · Building 36'], start:['ابدأ الجولة','Start tour'], text:['الجولة النصية','Text tour'], fromStart:['من البداية','From the start'],
   available:['خطوتك التالية','Your next step'], preview:['معاينة المحطة القادمة','Preview the next station'], archive:['أرشيف الرحلة','Journey archive'],
   demo:['معاينة يوم الحفل','Preview arrival day'], live:['العودة إلى توقيت الرياض','Return to Riyadh time'],
   demoClock:['توقيت تجريبي · الرياض','Demo time · Riyadh'], liveClock:['توقيت الرياض الآن','Live Riyadh time'],
@@ -228,7 +228,7 @@ export function mountArrival({profiles,sample,readDashboard,chooseProfile,getLan
   $('campusMap').addEventListener('click',()=>{resetWalk();showDashboard({focus:true});});
   $('startTour').addEventListener('click',()=>startTour(false));
   $('entranceShot').addEventListener('click',()=>$('startTour').click());
-  $('textJourney').addEventListener('click',()=>startTour(true));
+  $('fromStart').addEventListener('click',()=>startTour(false,{fromStart:true}));
   $('dashboardHome').addEventListener('click',()=>{
     window.scrollTo(0,0);
     $('graduateName').focus({preventScroll:true});

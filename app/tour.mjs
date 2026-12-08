@@ -97,6 +97,8 @@ function readOffsets(){
 }
 const hasTourOverlay=()=>!!detour||panel.open||$('presenter-dialog')?.open||document.hidden||presenter?.following();
 const isTravelBlocked=()=>phase()!=='tour'||celebration.open||hasTourOverlay();
+// Multiplies every walking move's duration; above 1 walks more slowly.
+const WALK_PACE=1.15;
 const travel=createScrollTravel({
   getOffsets:readOffsets,
   isReduced:()=>reduce()||textMode,
@@ -105,8 +107,9 @@ const travel=createScrollTravel({
   transitionDuration:(from,to)=>{
     if(Math.abs(from-to)!==1)return 0;
     const {walkDistance:metres,order,pivot}=stops[Math.max(from,to)];
-    if(metres&&order===10)return clamp(560+metres*20,600,2300)+(pivot?350:0);
-    return metres?clamp(470+metres*15,520,1650):0;
+    if(!metres)return 0;
+    const base=order===10?clamp(560+metres*20,600,2300)+(pivot?350:0):clamp(470+metres*15,520,1650);
+    return Math.round(base*WALK_PACE);
   },
   onProgress:schedule,
   onLand:(to,args)=>{
@@ -445,13 +448,20 @@ function settleMotion(){
   $('tourFade').getAnimations().forEach(animation=>animation.cancel());
   travel.finish();
 }
-function startTour(asText){
-  if(presenter?.following()||(!asText&&!world&&!fallbackOnly))return;
+// Start Tour opens the walk at the gate. "From the start" opens station 1, in
+// text mode while the 3D campus is still loading.
+function startTour(asText,{fromStart=false}={}){
+  if(presenter?.following())return;
+  if(!asText&&!world&&!fallbackOnly){
+    if(!fromStart)return;
+    asText=true;
+  }
   zoom=0;
   setText(asText);
-  if(asText||textMode){ landTour(recommendation().stationId); return; }
+  const first=fromStart?stops[0].key:null;
+  if(asText||textMode){ landTour(first??recommendation().stationId); return; }
   resetWalk();
-  landTour('gate');
+  landTour(first??'gate');
   if(!reduce())$('tourFade').animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});
 }
 function chooseProfile(chosen,{signedIn:authenticated=false}={}){
