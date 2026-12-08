@@ -5,3 +5,6 @@ __pycache__/
 .env.*
 !.env.example
 /local-inputs/
+/dist/
+/dist.next/
+/.claude/

@@ -1,0 +1,127 @@
+#seatTool #seats {
+  background:rgba(21,34,55,.82);
+  border-color:#a0b8db80;
+  backdrop-filter:blur(14px);
+}
+#seatTool #seats .icon { color:#aac1e3 }
+#seatTool #seats:hover { background:rgba(31,49,74,.9) }
+@media(max-width:740px) {
+  #seatTool #seats {width:40px;min-height:40px;padding:0}
+  #seatTool #seats span:last-child:not(.icon) {
+    position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);
+  }
+}
+
+.marker.seat-arrival .name {
+  color:#eaf2fd;
+  border-color:#95aed2aa;
+  background:rgba(22,35,57,.88);
+  box-shadow:0 6px 22px #090f1da6;
+}
+.marker.seat-arrival small { color:#bad0f1; unicode-bidi:plaintext; }
+.marker.seat-arrival .leader { height:14px; background:#9fb7da; }
+.marker.seat-arrival .dot { background:#deeafc; box-shadow:0 0 8px #91abcf; }
+
+#panelBody .seating-assignment {
+  padding:16px;
+  border:1px solid #8ca6ca5e;
+  border-radius:12px;
+  background:#1e314a7c;
+  margin-block-end:14px;
+}
+#panelBody .seating-assignment h3 {
+  color:#bfd5f5;
+  font-size:1rem;
+  margin:0 0 10px;
+}
+#panelBody .seating-assignment dl {
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);
+  gap:7px;
+  border:0;
+  margin:0;
+  padding:0;
+}
+#panelBody .seating-assignment dl div {
+  text-align:center;
+  min-width:0;
+  background:#101b2f;
+  border-radius:8px;
+  padding:7px 3px;
+}
+#panelBody .seating-assignment dt {
+  color:#a3bbde;
+  font-size:.80rem;
+  white-space:nowrap;
+  font-weight:500;
+}
+#panelBody .seating-assignment dd {
+  color:#e8f0fd;
+  font-size:clamp(1.15rem,4vw,1.65rem);
+  font-weight:800;
+  line-height:1.25;
+  margin:0;
+}
+#panelBody .seating-assignment p {
+  margin:9px 0;
+  color:#c3d9f9;
+  font-size:.89rem;
+}
+#panelBody .seating-assignment .primary {
+  gap:0;
+  white-space:normal;
+}
+.seating-map-frame {
+  position:relative;
+  border:1px solid #b9cff033;
+  border-radius:9px;
+  background:#0f192c;
+}
+.seating-map-frame .seating-diagram {
+  margin:0;
+  max-height:none;
+  aspect-ratio:15/8;
+  background:transparent;
+}
+.seating-map-controls {
+  position:absolute;
+  right:7px;
+  top:7px;
+  display:flex;
+  direction:ltr;
+  gap:4px;
+}
+.seating-map-controls .surface {
+  padding:0;
+  min-height:36px;
+  width:36px;
+  color:#eef4fe;
+  background:#162439;
+  font:600 1.1rem system-ui;
+}
+.seating-map-controls .surface:disabled { opacity:.48 }
+.seating-map-frame .seating-field { fill:#22354f; stroke:#435e82; stroke-width:.7; }
+.seating-map-frame .seating-stage { fill:#a6bee0 }
+.seating-map-frame .seating-bank { fill:#537095; stroke:#2d4462; stroke-width:.26; }
+.seating-map-frame .seating-bank.selected { fill:#87a1c6; stroke:#bad0f1; }
+.seating-map-frame .seating-entry,
+.seating-map-frame .seating-procession {
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.seating-map-frame .seating-entry { stroke:#c3d8f8; stroke-width:2 }
+.seating-map-frame .seating-procession { stroke:#c7dcfa; stroke-width:1.5; stroke-dasharray:3 4; }
+.seating-target circle:first-child { fill:#17263c; stroke:#d8e6fc; stroke-width:.75; }
+.seating-target circle:nth-child(2) { fill:#d8e6fc }
+.seating-zone-label {
+  fill:#e8f0fd;
+  stroke:#16243a;
+  stroke-width:1.7;
+  paint-order:stroke;
+  font:800 5.5px system-ui;
+  direction:ltr;
+}
+.seat-figure figcaption { margin-block-start:5px }
+.seating-practice summary { cursor:pointer; padding-block:7px }

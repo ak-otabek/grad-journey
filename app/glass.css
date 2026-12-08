@@ -1,0 +1,112 @@
+:root {
+  --glass-border: #bdd8fd61;
+  --glass-shadow: inset 0 1px #edf6ff3d, inset 0 -1px #93baf026, 0 10px 32px #02091857;
+  --glass-solid: #15263e;
+  --glass-surface: linear-gradient(155deg, #253b56, var(--glass-solid));
+  --glass-raised: var(--glass-surface);
+  --glass-blur: none;
+  --glass-inlay: #b9d2f318;
+  --glass-hover: #bfd9fe2b;
+  --glass-veil: #060d1b78;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-surface: radial-gradient(ellipse at 12% 0%, #a4c8f32b, transparent 57%),
+      linear-gradient(155deg, #12243d85, #0b1729a8);
+    --glass-raised: radial-gradient(ellipse at 12% 0%, #a4c8f31c, transparent 54%),
+      linear-gradient(155deg, #172d48b8, #0b1629c4);
+    --glass-blur: blur(15px) saturate(125%);
+    --glass-veil: #060e1b49;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-surface: linear-gradient(155deg, #253b56, var(--glass-solid));
+    --glass-raised: var(--glass-surface);
+    --glass-blur: none;
+    --glass-inlay: #243a54;
+    --glass-hover: #314b69;
+    --glass-veil: #060d1bcc;
+  }
+}
+
+body :is(.signin, #panel, .presenter-dialog, .celebration-card, #skipArrival, .welcome-header .surface),
+body[data-phase=tour] :is(.top, .shell #instruction, #waypoint, .timeline, .zoom-pair, #plan, #recenter,
+  #seatTool #seats, .navigation .surface, #mapCard, #labels .marker .name),
+body:is([data-phase=dashboard],[data-arrival-map]) :is(.top, .tour-card-copy, #dashboardAgenda, .dashboard-nav,
+  #mapCard, #dashboardMapArea .surface, #spatial .zoom-pair, #labels .marker .name),
+html body[data-phase=tour][data-stop=gate] #waypoint {
+  background: var(--glass-surface);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+body:is([data-phase=dashboard],[data-arrival-map]) .top {
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 3px 6px;
+  margin-block-start: clamp(7px, 1vw, 14px);
+}
+
+body :is(.signin, #panel, .presenter-dialog, .celebration-card) {
+  background: var(--glass-raised);
+}
+
+body[data-phase=tour] .top .surface,
+body:is([data-phase=dashboard],[data-arrival-map]) .top .surface,
+body :is(.signin .surface, .panel-tools .surface, .presenter-dialog button:not([data-primary]),
+  .celebration-card .surface, #panelBody .entry) {
+  color: var(--film-ink);
+  border-color: #bfd9fe52;
+  background: var(--glass-inlay);
+  backdrop-filter: none;
+  box-shadow: inset 0 1px #d9e9ff1f;
+}
+
+body[data-phase=tour] .top .surface:hover,
+body:is([data-phase=dashboard],[data-arrival-map]) .top .surface:hover,
+body :is(.signin .surface, .panel-tools .surface, .presenter-dialog button:not([data-primary]),
+  .celebration-card .surface, #panelBody .entry):hover {
+  background: var(--glass-hover);
+}
+
+body[data-phase=tour] .shell #instruction {
+  --guide-muted: #d4e4fa;
+  --guide-accent: #c5dcff;
+}
+
+body[data-phase=tour] .shell #instruction :is(#guideFacts dt, #guideNext strong) {
+  color: var(--guide-accent);
+}
+
+body[data-phase=tour] .timeline .station-index {
+  color: #bdd1ed;
+}
+
+body :is(#panel, .presenter-dialog, #celebration)::backdrop {
+  background: var(--glass-veil);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body #celebration {
+  background: radial-gradient(ellipse at 50% 26%, #243b685e, transparent 65%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+@media (max-width: 620px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboard {
+    padding-block-start: 58px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body #celebration {
+    background: #121f35;
+  }
+}

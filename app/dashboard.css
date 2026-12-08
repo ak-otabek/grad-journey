@@ -1,0 +1,395 @@
+.dashboard-only {display:none}
+
+body:is([data-phase=dashboard],[data-arrival-map]) {
+  --dashboard-edge:clamp(14px,3.5vw,56px);
+  --dashboard-gutter:clamp(12px,1.6vw,24px);
+  --dashboard-base:var(--film-space,#010109);
+  --dashboard-ink:var(--film-ink,#f8f9fd);
+  --dashboard-focus:var(--film-focus,#a8cafa);
+  --dashboard-mist:#a8bfe2;
+  --dashboard-line:#bbd1f23b;
+  --dashboard-radius:22px;
+  --dashboard-nav-height:60px;
+  background:var(--dashboard-base);
+  color:var(--dashboard-ink);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #viewport {
+  background:radial-gradient(ellipse at 33% 39%,#101e34 0%,#070b17 46%,var(--dashboard-base) 79%);
+}
+html[dir=rtl] body:is([data-phase=dashboard],[data-arrival-map]) #viewport {
+  background:radial-gradient(ellipse at 67% 39%,#101e34 0%,#070b17 46%,var(--dashboard-base) 79%);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #scrims {display:none}
+body:is([data-phase=dashboard],[data-arrival-map]) #world canvas {
+  touch-action:pan-y;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .shell {
+  position:relative;
+  inset:auto;
+  max-inline-size:1660px;
+  min-block-size:100dvh;
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px,32%);
+  grid-template-areas:"profile profile" "map tour" "map agenda" "nav nav";
+  grid-template-rows:auto auto 1fr auto;
+  gap:var(--dashboard-gutter);
+  padding-block:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-bottom));
+  padding-inline:max(var(--dashboard-edge),env(safe-area-inset-left)) max(var(--dashboard-edge),env(safe-area-inset-right));
+}
+body:is([data-phase=dashboard],[data-arrival-map]):dir(rtl) .shell {
+  padding-inline:max(var(--dashboard-edge),env(safe-area-inset-right)) max(var(--dashboard-edge),env(safe-area-inset-left));
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .top {
+  grid-area:profile;
+  align-self:start;
+  position:relative;
+  inset:auto;
+  z-index:4;
+  margin:clamp(9px,1vw,17px) clamp(12px,1.9vw,26px) 0;
+  border:0;
+  padding:0;
+  background:none;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .top .surface {
+  background:#111e34b8;
+  border-color:var(--dashboard-line);
+  color:var(--dashboard-ink);
+  min-block-size:44px;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .top #language {position:static;inset:auto;min-width:0}
+body:is([data-phase=dashboard],[data-arrival-map]) .top #campusMap,
+body:is([data-phase=dashboard],[data-arrival-map]) #recenter {display:none}
+body:is([data-phase=dashboard],[data-arrival-map]) .top .surface:hover {background:#223650}
+body:is([data-phase=dashboard],[data-arrival-map]) .top .brandmark {color:var(--dashboard-focus)}
+body:is([data-phase=dashboard],[data-arrival-map]) .top .brand :is(strong,small) {text-shadow:0 2px 5px #010109}
+body:is([data-phase=dashboard],[data-arrival-map]) .top .brand small {color:#d4e4fb}
+
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboard {
+  grid-area:profile;
+  position:relative;
+  inset:auto;
+  inline-size:auto;
+  max-block-size:none;
+  padding:clamp(64px,6vw,87px) clamp(15px,2.55vw,40px) clamp(14px,1.85vw,26px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(250px,.4fr);
+  align-items:end;
+  gap:12px 30px;
+  overflow:hidden;
+  color:var(--dashboard-ink);
+  border-radius:var(--dashboard-radius);
+  border-color:var(--dashboard-line);
+  background-image:
+    linear-gradient(0deg,#0a1120 0%,#090f1deb 31%,#11202b82 100%),
+    url('./assets/ceremony-profile.webp');
+  background-color:#0a1020;
+  background-size:cover;
+  background-position:center,center 59%;
+  box-shadow:0 14px 42px #01010965;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboard::after,
+body:is([data-phase=dashboard],[data-arrival-map]) #tourCard::after {animation:none;opacity:.42}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboard .profile-heading {
+  grid-template-columns:clamp(39px,4.1vw,61px) minmax(0,1fr);
+  gap:clamp(10px,1.3vw,20px);
+  margin:0;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .graduate-monogram {
+  border-radius:50%;
+  border-color:#a8cafa87;
+  background:linear-gradient(140deg,#304765e8,#16243aea);
+  color:#e4eefd;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #graduateName {
+  font-size:clamp(1.56rem,3.05vw,3.2rem);
+  line-height:1.05;
+  text-align:start;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #graduateCollege {
+  margin:.31em 0 0;
+  color:#d7e6fc;
+  font-size:clamp(.83rem,1.3vw,1.12rem);
+  line-height:1.3;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .profile-assignment {
+  margin:0;
+  border-color:var(--dashboard-line);
+  border-radius:11px;
+  background:#bbd1f23b;
+  box-shadow:0 8px 25px #01010947;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .profile-assignment div {
+  background:#0e1728ec;
+  padding:clamp(7px,.9vw,12px) clamp(9px,1.1vw,16px);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .profile-assignment dt {font-size:.73rem;color:#c1d6f7}
+body:is([data-phase=dashboard],[data-arrival-map]) .profile-assignment dd {font-size:.95rem;color:var(--dashboard-ink);line-height:1.1;text-align:match-parent}
+body:is([data-phase=dashboard],[data-arrival-map]):dir(rtl) #graduateZone {text-align:right}
+
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapArea {
+  display:grid;
+  position:relative;
+  grid-area:map;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  align-self:stretch;
+  min-block-size:clamp(365px,calc(100dvh - 327px),780px);
+  gap:6px;
+}
+.dashboard-map-head,.dashboard-map-foot {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.dashboard-map-head h2 {font-size:clamp(1.13rem,2vw,1.65rem);line-height:1.1}
+body:is([data-phase=dashboard],[data-arrival-map]) :is(#dashboardMapArea,#dashboardAgenda,#mapCard) .surface,
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial .zoom-pair {
+  min-block-size:44px;
+  background:var(--glass-surface);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--dashboard-line);
+  color:var(--dashboard-ink);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) :is(#dashboardMapArea,#dashboardAgenda,#mapCard) .surface:hover {
+  background:#223650;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapSpace {
+  position:relative;
+}
+#dashboardMapFallback {display:none}
+body:is([data-phase=dashboard],[data-arrival-map])[data-text=true] #dashboardMapArea {min-block-size:0}
+body:is([data-phase=dashboard],[data-arrival-map])[data-text=true] #dashboardMapFallback {
+  display:block;
+  padding:14px;
+  color:var(--dashboard-mist);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #mapStatus {position:absolute;inset:auto 12px 12px;margin:0;color:var(--dashboard-mist)}
+body:is([data-phase=dashboard],[data-arrival-map]) #locationStatus {color:var(--dashboard-mist);margin:0;line-height:1.4}
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial {
+  display:flex;
+  position:relative;
+  inset:auto;
+  flex-direction:row;
+  align-items:center;
+  gap:5px;
+  backdrop-filter:none;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial .surface {width:44px}
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial .zoom-pair {inline-size:auto;display:flex;pointer-events:auto}
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial .zoom-pair button {inline-size:43px;block-size:42px}
+body:is([data-phase=dashboard],[data-arrival-map]) #spatial .zoom-pair button+button {border:0;border-inline-start:1px solid var(--dashboard-line)}
+body:is([data-phase=dashboard],[data-arrival-map]) .map-marker .name {
+  padding:7px 9px 5px;
+  font-size:clamp(.73rem,1.04vw,.88rem);
+  background:linear-gradient(145deg,#233d60c9,#10213be0);
+  border-color:#a8cafa78;
+  color:var(--dashboard-ink);
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .map-marker .leader {height:clamp(13px,2.5vw,24px);background:#9ab3d7}
+body:is([data-phase=dashboard],[data-arrival-map]) .map-marker.gold .name {border-color:#cfddffc9;color:#d8e6fc}
+body:is([data-phase=dashboard],[data-arrival-map]) .map-marker.gold .leader {background:#cfddff}
+body:is([data-phase=dashboard],[data-arrival-map]) .map-marker.gold .dot {background:#cfddff}
+body:is([data-phase=dashboard],[data-arrival-map]) #mapCard {
+  z-index:7;
+  pointer-events:auto;
+  background:var(--glass-surface);
+  backdrop-filter:var(--glass-blur);
+  border-color:var(--dashboard-line);
+  color:var(--dashboard-ink);
+}
+
+body:is([data-phase=dashboard],[data-arrival-map]) #tourCard {
+  grid-area:tour;
+  align-self:start;
+  position:relative;
+  inset:auto;
+  width:auto;
+  transform:none;
+  display:block;
+  border-radius:var(--dashboard-radius);
+}
+html body:is([data-phase=dashboard],[data-arrival-map]) #entranceShot {
+  height:auto;
+  min-height:0;
+  aspect-ratio:auto;
+  block-size:clamp(150px,16vw,248px);
+  border:1px solid var(--dashboard-line);
+  border-block-end:0;
+  border-radius:0;
+  background:linear-gradient(0deg,#080e1ba3,transparent 60%);
+  pointer-events:auto;
+  cursor:pointer;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .tour-card-copy {
+  border-radius:0 0 var(--dashboard-radius) var(--dashboard-radius);
+  border-color:var(--dashboard-line);
+  padding:clamp(12px,1.35vw,20px);
+  background:var(--glass-surface);
+  box-shadow:0 16px 45px #01010976;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .tour-card-copy h2 {font-size:clamp(1.25rem,2.15vw,1.95rem)}
+body:is([data-phase=dashboard],[data-arrival-map]) .tour-card-copy p {color:#c3d8f8;font-size:.87rem}
+body:is([data-phase=dashboard],[data-arrival-map]) .tour-card-copy .icon {color:var(--dashboard-focus)}
+body:is([data-phase=dashboard],[data-arrival-map]) #startTour {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  min-height:48px;
+  min-width:0;
+  margin-block-start:9px;
+  padding-inline:16px;
+  color:#101b2e;
+  background:linear-gradient(115deg,#caddfa,var(--dashboard-focus));
+  border-color:#dce9fc;
+  font-size:1.06rem;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #startTour .icon {color:inherit}
+body:is([data-phase=dashboard],[data-arrival-map]):dir(rtl) #startTour .icon {transform:scaleX(-1)}
+body:is([data-phase=dashboard],[data-arrival-map]) #startTour:hover {background:#dce9fc}
+body:is([data-phase=dashboard],[data-arrival-map])[data-text=true] .tour-card-copy {border-radius:var(--dashboard-radius)}
+
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda {
+  display:grid;
+  grid-area:agenda;
+  align-self:start;
+  gap:3px;
+  color:var(--dashboard-ink);
+  padding:14px clamp(14px,1.6vw,23px);
+  border:1px solid var(--dashboard-line);
+  border-radius:calc(var(--dashboard-radius) - 5px);
+  background:var(--glass-surface);
+  backdrop-filter:var(--glass-blur);
+  pointer-events:auto;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda #nextLabel {font-size:.78rem;font-weight:800;color:var(--dashboard-focus)}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda #nextStation {min-height:30px;justify-self:start;font-size:1.19rem}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda #nextSchedule {margin:0;font-size:.9rem}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda #graduationCountdown {margin:4px 0 0;font-size:.82rem;color:var(--dashboard-mist)}
+body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda #riyadhClock {margin-top:2px;color:var(--dashboard-mist);font-size:.75rem}
+body:is([data-phase=dashboard],[data-arrival-map]) #demoDate {justify-self:start;margin-top:6px;font-size:.81rem}
+
+body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-nav {
+  z-index:5;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  justify-self:stretch;
+  grid-area:nav;
+  margin:0;
+  padding:3px;
+  border:1px solid var(--dashboard-line);
+  border-radius:16px;
+  background:var(--glass-surface);
+  backdrop-filter:var(--glass-blur);
+  box-shadow:0 -8px 26px #01010921;
+  pointer-events:auto;
+}
+.dashboard-nav button {
+  display:flex;
+  min-inline-size:0;
+  min-block-size:48px;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:0;
+  border-radius:11px;
+  background:none;
+  color:var(--dashboard-mist);
+  font-weight:800;
+  font-size:.94rem;
+}
+.dashboard-nav button:hover,.dashboard-nav button[aria-current] {
+  color:var(--dashboard-focus);
+  background:#a8cafa13;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) .imagery-credit {
+  position:absolute;
+  top:6px;
+  bottom:auto;
+  max-width:calc(100% - 12px);
+  font-size:8px;
+  background:#080d1aeb;
+  border-radius:5px;
+}
+body:is([data-phase=dashboard],[data-arrival-map]) :is(.shell,#labels) button:focus-visible {outline-color:var(--dashboard-focus)}
+
+@media(min-width:1051px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapArea {grid-template-rows:auto minmax(0,1fr) auto}
+  body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-map-foot {position:absolute;inset-block-start:0;inset-inline-end:114px}
+}
+@media(min-width:1051px) and (max-height:850px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) .shell {gap:clamp(12px,1.15vw,18px);padding-block-end:12px}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboard {padding-block:clamp(64px,5vw,76px) 16px}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda {padding-block:11px}
+  html body:is([data-phase=dashboard],[data-arrival-map]) #entranceShot {block-size:clamp(142px,13.9vw,196px)}
+}
+
+@media(max-width:1050px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) .shell {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"profile" "map" "tour" "agenda";
+    grid-template-rows:auto auto auto auto;
+    padding-block-end:calc(var(--dashboard-nav-height) + env(safe-area-inset-bottom) + 19px);
+  }
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapArea {min-block-size:clamp(365px,51svh,660px)}
+  html body:is([data-phase=dashboard],[data-arrival-map]) #entranceShot {block-size:clamp(136px,19vw,190px)}
+  body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-nav {
+    position:fixed;
+    inset:auto 0 0;
+    min-height:calc(var(--dashboard-nav-height) + env(safe-area-inset-bottom));
+    padding:4px max(6px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+    border-radius:16px 16px 0 0;
+  }
+  body:is([data-phase=dashboard],[data-arrival-map]) #mapCard {top:auto;bottom:calc(var(--dashboard-nav-height) + env(safe-area-inset-bottom) + 18px)}
+}
+@media(max-width:620px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) {--dashboard-radius:18px;--dashboard-edge:12px;--dashboard-nav-height:56px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .shell {gap:8px;padding-block-start:max(10px,env(safe-area-inset-top))}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboard {
+    grid-template-columns:minmax(0,1fr);
+    padding-block:52px 8px;
+    gap:8px;
+    background-position:center,center 66%;
+  }
+  body:is([data-phase=dashboard],[data-arrival-map]) .profile-assignment div {padding-block:5px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top {gap:7px;margin:8px 10px 0}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .brandmark {display:none}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .brand strong {font-size:clamp(.93rem,4.4vw,1.3rem);max-inline-size:9ch;white-space:normal}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .brand small {display:none}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .tools {gap:4px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .surface {width:auto;padding-inline:9px;font-size:.73rem}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top #more {min-width:44px;padding-inline:0}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top #directory {display:none}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapArea {min-block-size:clamp(297px,calc(42svh + 24px),416px)}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapSpace {margin-inline:-8px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-map-head .surface {padding-inline:10px}
+  html body:is([data-phase=dashboard],[data-arrival-map]) #entranceShot {block-size:clamp(82px,23vw,132px)}
+  body:is([data-phase=dashboard],[data-arrival-map]) .tour-card-copy {padding:8px 12px 9px;gap:1px 7px}
+  body:is([data-phase=dashboard],[data-arrival-map]) #startTour {min-height:46px;margin-block-start:6px}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardAgenda {padding:12px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-nav {padding-block:3px calc(3px + env(safe-area-inset-bottom))}
+  .dashboard-nav button {flex-direction:column;min-block-size:46px;font-size:.7rem;gap:2px;line-height:1.05}
+  .dashboard-nav .icon {width:19px;height:19px}
+}
+@media(max-width:350px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .tools {gap:3px}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top #presenter {max-inline-size:75px;white-space:normal;line-height:1.05}
+  body:is([data-phase=dashboard],[data-arrival-map]) .top .surface {padding-inline:6px}
+  body:is([data-phase=dashboard],[data-arrival-map]) #locate {font-size:.82rem;padding-inline:7px;white-space:normal;text-align:center}
+  body:is([data-phase=dashboard],[data-arrival-map]) #dashboardMapArea {min-block-size:clamp(280px,44svh,342px)}
+}
+@media(max-width:350px),(max-width:620px) and (max-height:760px) {
+  body:is([data-phase=dashboard],[data-arrival-map]) .shell {
+    grid-template-areas:"profile" "map" "tour" "nav" "agenda";
+    grid-template-rows:auto auto auto auto auto;
+    padding-block-end:max(18px,env(safe-area-inset-bottom));
+  }
+  body:is([data-phase=dashboard],[data-arrival-map]) .dashboard-nav {
+    position:relative;
+    inset:auto;
+    padding:3px;
+    border-radius:12px;
+  }
+}

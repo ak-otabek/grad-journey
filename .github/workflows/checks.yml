@@ -15,3 +15,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run organizer-pack unit tests
         run: python3 -m unittest discover -s tests -v
+
+  campus-tour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the editable browser modules
+        run: find app -type f \( -name '*.js' -o -name '*.cjs' -o -name '*.mjs' \) -print0 | xargs -0 -n 1 node --check
+      - name: Test guide, translations and camera rails
+        run: |
+          npm --prefix app test
+          npm --prefix app run check:routes
+          npm --prefix app run check:clearance

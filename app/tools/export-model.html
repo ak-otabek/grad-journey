@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>KFUPM model export</title>
+<link rel="stylesheet" href="../tour.css">
+<body>
+<main style="padding:2rem">
+<h1>KFUPM model export</h1>
+<p id="status">Preparing the illustrated venue and venue materials…</p>
+<button id="export" class="primary" disabled>Export GLB</button>
+</main>
+<script type="module">
+import * as THREE from '../assets/three.module.js';
+import {buildApproach, loadCampusAerial} from '../approach.mjs';
+import {buildBowl} from '../bowl.mjs';
+import {GLTFExporter} from './GLTFExporter.js';
+
+const status=document.getElementById('status');
+const button=document.getElementById('export');
+await document.fonts.load('800 16px Tajawal');
+const venue=new THREE.Group();
+venue.name='KFUPM Campus and Stadium';
+venue.userData={classification:'Illustrative campus geometry and historic ceremony plans',axis:'Y up, with X and Z in the rotated local campus frame',sources:'Organizer A1, S-1 and A5; © OpenStreetMap contributors (ODbL); EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0'};
+const aerial=await loadCampusAerial(THREE).catch(error=>console.warn('Campus image unavailable for export',error));
+venue.add(buildApproach(THREE,aerial),buildBowl(THREE));
+try {
+  const {buildDiplomaProp}=await import('../diploma-prop.mjs');
+  const display=buildDiplomaProp(THREE);
+  display.name='Illustrative diploma folio — held pose';
+  display.position.set(-59.1,2.34,-.12);
+  venue.add(display);
+}catch(error){console.warn('Diploma asset unavailable for export',error);}
+button.disabled=false;
+status.textContent='Ready. Instanced chairs and procedural textures are packed into the file.';
+button.onclick=async()=>{
+  button.disabled=true;
+  status.textContent='Packing geometry and textures…';
+  try{
+    const data=await new GLTFExporter().parseAsync(venue,{binary:true,onlyVisible:true,maxTextureSize:1536});
+    const file=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}));
+    const a=document.createElement('a');a.href=file;a.download='KFUPM-Campus-and-Stadium.glb';a.click();
+    window.setTimeout(()=>URL.revokeObjectURL(file),1000);
+    status.textContent='Model exported.';
+  }catch(error){status.textContent=error.message;throw error;}
+  finally{button.disabled=false;}
+};
+</script>
+</body>
+</html>

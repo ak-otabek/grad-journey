@@ -1,0 +1,24 @@
+# Serves the static build from app/tools/build-static.cjs. No Node process.
+# Caddy handles HTTPS, HTTP/2 and HTTP/3, and sends the prebuilt .br/.gz files.
+gradthon.aimaher.com {
+	root * /srv/gradthon/site
+	encode zstd gzip
+	file_server {
+		precompressed br gzip
+	}
+
+	# Images, fonts and the bundled Three.js rarely change: cache them for a day.
+	@heavy path *.jpg *.png *.webp *.ttf /assets/three.core.js /assets/three.module.js /redraw/assets/three.module.js
+	header @heavy Cache-Control "public, max-age=86400"
+
+	# Everything else revalidates on each visit, so a redeploy shows up at once.
+	# Unchanged files come back as a small 304 instead of a full download.
+	@fresh not path *.jpg *.png *.webp *.ttf /assets/three.core.js /assets/three.module.js /redraw/assets/three.module.js
+	header @fresh Cache-Control "no-cache"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

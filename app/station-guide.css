@@ -1,0 +1,104 @@
+.shell #instruction {
+  --guide-ink: var(--film-ink);
+  --guide-muted: var(--muted);
+  --guide-accent: var(--film-focus);
+  --guide-rule: var(--line);
+  inset-inline: var(--edge) auto;
+  bottom: calc(102px + var(--safe-b));
+  width: min(474px, 42vw);
+  max-height: calc(100dvh - 191px - var(--safe-b));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
+  padding: 19px 22px 11px;
+  border: 1px solid var(--line);
+  border-block-start: 4px solid var(--film-focus);
+  border-radius: 16px;
+  background: linear-gradient(150deg,var(--film-surface),var(--film-deep));
+  color: var(--guide-ink);
+  box-shadow: 0 12px 38px #0b122261;
+  text-shadow: none;
+}
+
+.shell #instruction:focus-visible { outline: 2px solid var(--film-focus); outline-offset: 4px; }
+#instruction #eyebrow { color: var(--guide-accent); font-size: 13px; min-height: 0; }
+#instruction #eyebrow::before { display: none; }
+.shell #instruction h1 {
+  margin-block: 3px 4px;
+  color: var(--guide-ink);
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.08;
+  opacity: 1;
+  transform: none;
+  text-wrap: pretty;
+}
+
+.shell #instruction p {
+  color: var(--guide-ink);
+  font-size: 15px;
+  line-height: 1.36;
+}
+
+.shell #instruction #guideProfile {
+  color: var(--guide-muted);
+  font-size: 13px;
+  padding-block-end: 8px;
+  margin-block-end: 7px;
+  border-block-end: 1px solid var(--guide-rule);
+}
+
+#guideFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 9px 16px;
+  margin-block: 11px;
+  padding: 11px 12px;
+  background: #a8cafa10;
+  border-radius: 9px;
+}
+
+#guideFacts dt { font-size: 12px; line-height: 1.2; font-weight: 800; color: var(--guide-accent); }
+#guideFacts dd { margin: 3px 0 0; font-size: 14px; line-height: 1.28; overflow-wrap: anywhere; }
+#guideFacts dd bdi { white-space: nowrap; }
+#guideFacts[data-layout=appointment] dd { font-size: 17px; font-weight: 800; }
+#guideFacts[data-layout=station] [data-fact=assignment] { grid-column: 1 / -1; }
+#guideNext strong { display: block; color: var(--guide-accent); font-size: 12px; font-weight: 800; }
+
+#instruction .instruction-actions { margin-block: 3px 0; gap: 9px; }
+.shell #instruction .text-button {
+  min-height: 41px;
+  padding: 0 2px;
+  color: var(--guide-accent);
+  background: transparent;
+  border: 0;
+  text-shadow: none;
+  font-size: 14px;
+}
+
+#instruction .text-button .icon { color: currentColor; }
+
+body[data-text=true][data-phase=tour] .shell #instruction {
+  width: min(660px, calc(100% - 2 * var(--edge)));
+}
+
+@media (max-width: 690px) {
+  .shell #instruction {
+    inset-inline: var(--edge);
+    bottom: calc(82px + var(--safe-b));
+    width: auto;
+    max-height: calc(100dvh - 200px - var(--safe-b));
+    padding: 11px 13px 3px;
+    border-radius: 13px;
+  }
+
+  .shell #instruction h1 { font-size: clamp(26px, 7.3vw, 35px); }
+  .shell #instruction p { font-size: 14px; line-height: 1.25; }
+  #guideFacts { margin-block: 8px; gap: 8px 12px; padding: 8px 9px; }
+  #guideFacts dd { font-size: 13px; }
+  #guideFacts[data-layout=appointment] dd { font-size: 15px; }
+}
+
+@media (max-height: 575px) {
+  .shell #instruction { bottom: 74px; max-height: calc(100dvh - 154px); }
+}
