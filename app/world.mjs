@@ -429,5 +429,25 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
     seatArrow?.(camera,lastSeatMarker);
     sky.position.copy(previousSky);
   }
-  return {resize,frame,inset,overviewPoint,venue,renderer,camera,scene,THREE,diploma,inspectGate:()=>({seconds,visible:destination.group.visible,...destination.getBounds(),windBatches:venue.children[0]?.children.filter(child=>child.geometry?.getAttribute('plantWind')).length,route:route.children[0]?.userData.motion})};
+  // Compile every shader and upload the dashboard's textures and geometry while
+  // the sign-in screen is idle. Otherwise the first dashboard frame stalls the
+  // arrival animation for several seconds.
+  async function warm(draw){
+    camera.position.set(1035,3990,3463);camera.lookAt(-305,0,-287);camera.updateMatrixWorld();
+    const fog=scene.fog;
+    const pending=[renderer.compileAsync(scene,camera)];
+    scene.fog=null; // the campus cutout renders without fog, a separate shader variant
+    try{pending.push(renderer.compileAsync(scene,camera));}finally{scene.fog=fog;}
+    await Promise.all(pending);
+    const sized=w&&h;
+    if(!sized){
+      const width=innerWidth,height=innerHeight;
+      renderer.setPixelRatio(Math.min(devicePixelRatio,width<690?1.4:1.65));
+      renderer.setSize(width,height,false);camera.aspect=width/height;
+      mapColor.resize(renderer.domElement.width,renderer.domElement.height);
+      w=width;h=height;
+    }
+    try{draw();}finally{if(!sized)w=h=0;}
+  }
+  return {resize,frame,inset,warm,overviewPoint,venue,renderer,camera,scene,THREE,diploma,inspectGate:()=>({seconds,visible:destination.group.visible,...destination.getBounds(),windBatches:venue.children[0]?.children.filter(child=>child.geometry?.getAttribute('plantWind')).length,route:route.children[0]?.userData.motion})};
 }

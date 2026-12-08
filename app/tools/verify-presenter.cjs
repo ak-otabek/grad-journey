@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE??'playwright');
 const output=process.env.KFUPM_PRESENTER_EVIDENCE??'../presenter-evidence';
-const base=process.env.KFUPM_TEST_URL??'http://127.0.0.1:4771/';
+const base=new URL('?presenter',process.env.KFUPM_TEST_URL??'http://127.0.0.1:4771/').href;
 const report={started:new Date().toISOString(),url:base,checks:[],pageErrors:[],consoleErrors:[],expectedNetworkErrors:[]};
 const action=(p,name)=>p.locator('#presenter-dialog [data-action="'+name+'"]');
 const phase=(p,value)=>p.waitForFunction(value=>document.body.dataset.phase===value,value);

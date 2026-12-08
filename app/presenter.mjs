@@ -11,6 +11,7 @@ const labels={
     share:'Share this code or scan the QR on another device.', copy:'Copy link',
     local:'This link is local to this computer. Start the preview with --lan for devices on the same network.',
     sameNetwork:'Open the link on a device connected to the same network.',
+    anywhere:'Anyone can open this link on their phone, on any network.',
     live:'Session live', follow:'Following presenter', paused:'Following paused',
     pause:'Pause following', resume:'Catch up', leave:'Leave session', end:'End session',
     starting:'Starting session…', checking:'Joining session…', reconnect:'Reconnecting…',
@@ -26,6 +27,7 @@ const labels={
     share:'شارك الرمز أو امسح رمز الاستجابة السريعة بجهاز آخر.', copy:'نسخ الرابط',
     local:'هذا الرابط خاص بهذا الحاسوب. شغّل المعاينة بالخيار --lan لربط الأجهزة على الشبكة نفسها.',
     sameNetwork:'افتح الرابط على جهاز متصل بالشبكة نفسها.',
+    anywhere:'يمكن لأي شخص فتح هذا الرابط على هاتفه ومن أي شبكة.',
     live:'الجلسة مباشرة', follow:'متابعة المقدم', paused:'المتابعة متوقفة مؤقتًا',
     pause:'إيقاف المتابعة مؤقتًا', resume:'اللحاق بالمقدم', leave:'مغادرة الجلسة', end:'إنهاء الجلسة',
     starting:'جارٍ بدء الجلسة…', checking:'جارٍ الانضمام إلى الجلسة…', reconnect:'جارٍ إعادة الاتصال…',
@@ -171,7 +173,7 @@ export function mountPresenter({button,alternateButton,getState,applyState,getLa
           find('.presenter-qr').innerHTML=qr.createSvgTag(4,16);
         }
         linkField.setAttribute('aria-label',t.copy);
-        find('[data-field="network"]').textContent=t[loopback(base.hostname)?'local':'sameNetwork'];
+        find('[data-field="network"]').textContent=t[loopback(base.hostname)?'local':base.protocol==='https:'?'anywhere':'sameNetwork'];
       }
     }
     const connection=room&&(!room.connected?'reconnect':room.role==='host'?'live':room.paused?'paused':'follow');

@@ -58,11 +58,25 @@ export function createScrollTravel({
     onProgress(progress,inspect());
   }
   function step(sign, options = {}) {
-    if (!sign || paused || motion || isBlocked()) return false;
-    const next = nextIndex(settled,sign);
+    if (!sign || paused || isBlocked()) return false;
+    // A control pressed against an in-flight move reverses it. Gestures and
+    // repeats in the same direction still wait so one input moves one stop.
+    const reversing = motion && options.source !== 'gesture' && sign !== Math.sign(motion.to - motion.from);
+    if (motion && !reversing) return false;
+    const next = nextIndex(reversing ? motion.to : settled, sign);
     if (next < 0 || next > max()) {
       onBoundary(sign, settled, options);
       return false;
+    }
+    if (reversing) {
+      const span = Math.abs(next - progress);
+      const duration = isReduced() ? 0 : transitionDuration(motion.to, next) * span;
+      direction = sign;
+      source = options.source ?? 'control';
+      if (!duration) { land(next, options); return true; }
+      motion = {from:progress, to:next, duration, start:null, options};
+      onProgress(progress, inspect());
+      return true;
     }
     return seek(next, {...options,animated:true});
   }

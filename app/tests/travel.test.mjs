@@ -101,6 +101,28 @@ test('keyboard steps and direct seeks are bounded and direct seeks cancel pendin
   assert.equal(h.travel.step(-1),false);
 });
 
+test('a control pressed against an in-flight move reverses it; gestures do not',()=>{
+  const h=harness(2);
+  assert(h.travel.step(-1));
+  h.wait(0);
+  h.wait(300);
+  assert(h.travel.progress>1&&h.travel.progress<2);
+  assert.equal(h.travel.step(-1),false);
+  assert(h.travel.step(1,{source:'next-button'}));
+  assert.equal(h.travel.inspect().target,2);
+  h.wait(0);
+  h.wait(700);
+  assert.equal(h.travel.progress,2);
+  assert.equal(h.travel.inspect().moving,false);
+  assert.equal(h.travel.inspect().direction,1);
+  assert(h.travel.step(-1));
+  h.wait(0);
+  h.wait(300);
+  assert.equal(h.travel.step(1,{source:'gesture'}),false);
+  h.wait(700);
+  assert.equal(h.travel.progress,1);
+});
+
 test('reduced motion keeps discrete station steps on both input types',()=>{
   const h=harness();
   h.setReduced(true);

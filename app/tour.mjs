@@ -1100,7 +1100,11 @@ const openWelcome = new URLSearchParams(location.search).get('view') === 'welcom
 if(signedIn&&!openWelcome)showDashboard();
 else arrival.showWelcome();
 arrival.translate();
-presenter=mountPresenter({button:$('presenter'),alternateButton:$('welcomePresenter'),getLanguage,applyState:applyPresenterState,
+// Live presenter sync is off for the hosted demo; add ?presenter to the URL to enable it.
+const presenterQuery=new URLSearchParams(location.search);
+const presenterEnabled=presenterQuery.has('presenter')||presenterQuery.has('join');
+$('presenter').hidden=$('welcomePresenter').hidden=!presenterEnabled;
+if(presenterEnabled)presenter=mountPresenter({button:$('presenter'),alternateButton:$('welcomePresenter'),getLanguage,applyState:applyPresenterState,
   getState:()=>({phase:phase()==='tour'?'tour':'dashboard',
     stop:phase()==='tour'?stops[travel.inspect().target].key:recommendation().stationId,poi:selectedPlace?.id??null})});
 let worldReady=false;
@@ -1117,6 +1121,14 @@ try{
   world=await createWorld($('world'),$('labels'),()=>{fallbackOnly=true;setText(true);if(phase()==='tour')instructions();},
     (id,source)=>selectPlace(id,{source,focus:source.matches(':focus-visible')}));
   world.resize();worldReady=true;
+  if(phase()==='welcome'&&!textMode){
+    const idle=window.requestIdleCallback??(fn=>setTimeout(fn,250));
+    idle(()=>world.warm(()=>{
+      if(phase()!=='welcome')return;
+      drawDashboard();
+      world.inset(sampleRail(stops,byKey('gate'),innerWidth/innerHeight<.95),{left:0,bottom:240,width:360,height:240});
+    }).catch(error=>console.warn('Scene warm-up skipped',error)),{timeout:1500});
+  }
 }catch(error){
   console.warn('WebGL fallback',error);fallbackOnly=true;setText(true);if(phase()==='tour')instructions();
 }

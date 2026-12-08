@@ -1,5 +1,6 @@
 const {createServer}=require('node:http');
-const {readFile}=require('node:fs/promises');
+const {readFile,stat}=require('node:fs/promises');
+const {gzipSync}=require('node:zlib');
 const {execFile}=require('node:child_process');
 const {networkInterfaces}=require('node:os');
 const path=require('node:path');
@@ -56,6 +57,19 @@ const lanAddresses=lan?interfaces.flatMap(([name,entries])=>
     .filter(entry=>entry.family==='IPv4'&&!entry.internal&&!entry.address.startsWith('169.254.'))
     .map(entry=>'http://'+entry.address+':'+port)):[];
 const presenter=createPresenterApi(lanAddresses[0],publicOrigin);
+// Hosted visitors fetch every module over the internet, so text assets are
+// gzipped once per file version and kept in memory.
+const compressible=new Set(['.html','.css','.js','.mjs','.json','.svg','.md','.txt']);
+const gzipCache=new Map();
+async function gzipped(file,data){
+  const {mtimeMs,size}=await stat(file);
+  const key=mtimeMs+':'+size;
+  const cached=gzipCache.get(file);
+  if(cached?.key===key)return cached.body;
+  const body=gzipSync(data,{level:9});
+  gzipCache.set(file,{key,body});
+  return body;
+}
 const server=createServer(async (request,response)=>{
   try{
     const url=new URL(request.url,address);
@@ -84,8 +98,16 @@ const server=createServer(async (request,response)=>{
         return;
       }
     }
-    response.writeHead(200,{...headers,'Content-Length':data.length});
-    response.end(request.method==='HEAD'?undefined:data);
+    let body=data;
+    if(hosted&&compressible.has(path.extname(file))){
+      headers['Vary']='Accept-Encoding';
+      if(/\bgzip\b/.test(request.headers['accept-encoding']??'')){
+        body=await gzipped(file,data);
+        headers['Content-Encoding']='gzip';
+      }
+    }
+    response.writeHead(200,{...headers,'Content-Length':body.length});
+    response.end(request.method==='HEAD'?undefined:body);
   }catch{
     response.writeHead(404).end('Not found');
   }
