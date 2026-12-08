@@ -1,0 +1,103 @@
+/* Ceremony-day checklist inside the dashboard agenda card. */
+.ceremony-checklist {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--dashboard-line, rgba(255,255,255,.12));
+}
+.ceremony-checklist .checklist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ceremony-checklist h2 {
+  margin: 0;
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--dashboard-ink, #f8f9fd);
+}
+.ceremony-checklist[data-complete] h2 { color: var(--dashboard-focus, #a8cafa); }
+.ceremony-checklist .checklist-count {
+  font-size: .74rem;
+  color: var(--dashboard-mist, #b8c2d3);
+}
+.ceremony-checklist ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ceremony-checklist .checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dashboard-ink, #f8f9fd);
+  font: inherit;
+  font-size: .84rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.ceremony-checklist .checklist-item:hover { background: rgba(255,255,255,.06); }
+.ceremony-checklist .checklist-item:focus-visible { outline: 2px solid var(--dashboard-focus, #a8cafa); outline-offset: 1px; }
+.ceremony-checklist .checklist-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid rgba(248,249,253,.55);
+  border-radius: 6px;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.ceremony-checklist .checklist-box svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #0a1020;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset .25s ease .05s;
+}
+.ceremony-checklist [aria-pressed=true] .checklist-box {
+  background: var(--dashboard-focus, #a8cafa);
+  border-color: var(--dashboard-focus, #a8cafa);
+  transform: scale(1.06);
+}
+.ceremony-checklist [aria-pressed=true] .checklist-box svg { stroke-dashoffset: 0; }
+.ceremony-checklist [aria-pressed=true] span:last-child { color: var(--dashboard-mist, #b8c2d3); text-decoration: line-through; text-decoration-color: rgba(168,202,250,.6); }
+
+.checklist-confetti {
+  position: fixed;
+  z-index: 60;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.checklist-confetti i {
+  position: absolute;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: checklist-confetti 1.35s cubic-bezier(.2,.7,.3,1) var(--delay) forwards;
+}
+@keyframes checklist-confetti {
+  0% { opacity: 1; transform: translate(0,0) rotate(0); }
+  45% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(calc(var(--turn) * .5)); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + var(--fall))) rotate(var(--turn)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checklist-confetti { display: none; }
+  .ceremony-checklist .checklist-box, .ceremony-checklist .checklist-box svg { transition: none; }
+}

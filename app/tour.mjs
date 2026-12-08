@@ -9,6 +9,7 @@ import {arrivalText,mountArrival,riyadhNow} from './arrival.mjs';
 import {CAMPUS_MARKERS,CAMPUS_ROUTE} from './campus-geo.mjs';
 import {mountPresenter} from './presenter.mjs';
 import {mountWelcomeQr} from './welcome-qr.mjs';
+import {mountChecklist} from './checklist.mjs';
 import {mountCelebration} from './celebration.mjs';
 import {renderStationGuide} from './station-guide.mjs';
 
@@ -1154,6 +1155,7 @@ arrival=mountArrival({profiles,sample:profiles.find(p=>p.graduate_id===DEFAULT_P
     liveLocation=position;schedule();
   },placeList:placeDirectory,resetWalk});
 mountWelcomeQr($('welcomeQr'));
+mountChecklist($('dashboardAgenda'),{reduced:reduce});
 const openWelcome = new URLSearchParams(location.search).get('view') === 'welcome';
 if(signedIn&&!openWelcome)showDashboard();
 else arrival.showWelcome();
