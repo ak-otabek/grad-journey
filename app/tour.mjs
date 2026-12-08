@@ -173,6 +173,27 @@ function revealTimelineStation(){
   const offset=tab.left<strip.left?tab.left-strip.left:Math.max(0,tab.right-strip.right);
   if(offset)timeline.scrollLeft+=offset;
 }
+// The track brief (p. 7) asks for a clear progress bar and a countdown to the
+// ceremony at every station.
+function renderJourneyProgress(){
+  const order=current().order,total=stations.length,english=getLanguage()==='en';
+  const bar=$('journeyProgress');
+  bar.style.setProperty('--progress',String(order/total));
+  bar.setAttribute('aria-valuenow',String(order));
+  bar.setAttribute('aria-valuemax',String(total));
+  const label=english?`${order} of ${total}`:`${arNumber(order)} من ${arNumber(total)}`;
+  $('journeyProgressLabel').textContent=label;
+  bar.setAttribute('aria-label',english?`Journey progress, station ${label}`:`تقدم الرحلة، المحطة ${label}`);
+  const {clock}=recommendation();
+  const minutes=clock.countdownMinutes;
+  const days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60);
+  let text;
+  if(clock.state==='in-progress')text=english?'Ceremony underway':'الحفل جارٍ';
+  else if(clock.state==='ended')text=english?'Ceremony ended':'انتهى الحفل';
+  else if(english)text=days?`${days} d ${hours} h to the ceremony`:`${hours} h ${minutes%60} m to the ceremony`;
+  else text=days?`${arNumber(days)} يوم و${arNumber(hours)} ساعة على الحفل`:`${arNumber(hours)} ساعة و${arNumber(minutes%60)} دقيقة على الحفل`;
+  $('journeyCountdown').textContent=text;
+}
 function setStopUI(force=false){
   const stop=current();
   if(index===lastBeat&&!force)return;
@@ -211,6 +232,7 @@ function setStopUI(force=false){
     if(i+1===stop.order) b.setAttribute('aria-current','step');
     else b.removeAttribute('aria-current');
   });
+  renderJourneyProgress();
   revealTimelineStation();
   clearTimeout(offsetTimer);
   offsetTimer=setTimeout(store,190);
@@ -963,6 +985,7 @@ document.addEventListener('journeylanguagechange',()=>{
   localizeDOM();
   stage.sync();
   if(phase()==='dashboard')$('viewName').textContent=t('overview');
+  renderJourneyProgress();
   positionTourGuide();revealTimelineStation();renderPlace();schedule();
 });
 $('back').addEventListener('click',()=>step(-1));

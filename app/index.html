@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./dashboard.css">
 <link rel="stylesheet" href="./celebration.css">
 <link rel="stylesheet" href="./glass.css">
+<link rel="stylesheet" href="./refine.css">
 </head>
 <body data-phase="welcome">
 <div id="tourFade" aria-hidden="true"></div>
@@ -169,8 +170,11 @@
   <footer class="bottom">
     <div id="timeline" class="timeline" role="group" aria-label="محطات الجولة"></div>
     <div class="journey-meta">
-      <span id="status" class="demo"><i></i> معاينة إرشادية <span class="middot">·</span> بيانات تجريبية</span>
-      <span class="keyboard-hint">مرّر لمتابعة الجولة <span aria-hidden="true">↓</span></span>
+      <div id="journeyProgress" class="journey-progress" role="progressbar" aria-valuemin="1" aria-valuemax="11" data-no-translate>
+        <span id="journeyProgressLabel"></span><span class="journey-progress-track" aria-hidden="true"><i></i></span>
+      </div>
+      <span id="journeyCountdown" class="journey-countdown" data-no-translate></span>
+      <span id="status" class="demo"><i></i> بيانات تجريبية</span>
     </div>
     <nav class="navigation" aria-label="التنقل في الجولة">
       <button id="back" class="surface icon-button" aria-label="السابق" title="السابق"><span class="icon" data-icon="right"></span></button>

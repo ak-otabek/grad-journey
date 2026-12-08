@@ -173,10 +173,15 @@ async function main(){
       await contains(page,'mapCardCopy','Assemble at your assigned building');await capture(page,'07-place-card-phone-en');
       await click(page,'closeMapCard');
       await by(page,'dashboardHome').tap();
-      const bounds=await page.evaluate(()=>['dashboard','startTour','locate','language','presenter'].map(id=>{
+      // The first phone screen answers "what do I do now": profile, next step and Start Tour.
+      // The campus map and its location control follow below and must not overflow sideways.
+      const bounds=await page.evaluate(()=>['dashboard','nextStation','startTour','language','presenter','locate'].map(id=>{
         const b=document.getElementById(id).getBoundingClientRect();return [id,b.left,b.top,b.right,b.bottom];
       }));
-      for(const b of bounds)assert(b[1]>=0&&b[2]>=0&&b[3]<=391&&b[4]<=845,String(b));
+      for(const b of bounds){
+        assert(b[1]>=0&&b[3]<=391,String(b));
+        if(b[0]!=='locate')assert(b[2]>=0&&b[4]<=845,String(b));
+      }
       await by(page,'textJourney').tap();await bodyPhase(page,'tour');await stop(page,'gate');
       assert.equal((await get(page)).textMode,true);
       const timeline=await page.locator('#timeline button').all();assert.equal(timeline.length,11);
