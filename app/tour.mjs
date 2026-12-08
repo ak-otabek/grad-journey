@@ -8,6 +8,7 @@ import {createScrollTravel,attachScrollGestures,scrollOffsets} from './travel.mj
 import {arrivalText,mountArrival,riyadhNow} from './arrival.mjs';
 import {CAMPUS_MARKERS,CAMPUS_ROUTE} from './campus-geo.mjs';
 import {mountPresenter} from './presenter.mjs';
+import {mountWelcomeQr} from './welcome-qr.mjs';
 import {mountCelebration} from './celebration.mjs';
 import {renderStationGuide} from './station-guide.mjs';
 
@@ -1096,6 +1097,7 @@ arrival=mountArrival({profiles,sample:profiles.find(p=>p.graduate_id===DEFAULT_P
     if(Boolean(position)!==Boolean(liveLocation))centerMap(position);
     liveLocation=position;schedule();
   },placeList:placeDirectory,resetWalk});
+mountWelcomeQr($('welcomeQr'));
 const openWelcome = new URLSearchParams(location.search).get('view') === 'welcome';
 if(signedIn&&!openWelcome)showDashboard();
 else arrival.showWelcome();
@@ -1114,6 +1116,7 @@ window.kfupmTour={
   getState:()=>({id:current().key,station:current().station,phase:phase(),point:selectedPlace?.id,location:!!liveLocation,language:getLanguage(),panel:mode,context:{now:riyadhNow(context),transport:context.transport,completed:[...context.completed]},stops:stops.map(s=>({key:s.key,station:s.station,order:s.order})),scroll:travel.progress,scrollOffset:travel.offset(),travel:travel.inspect(),worldReady,textMode,stationProgress,reduce:reduce(),foreground:foreground.inspect(),
     profile:profile.graduate_id,hero:heroProgress,practice:practice?.id,detour:detour?.key,cam:world?.camera.position.toArray(),callCount:world?.renderer.info.render.calls,triangles:world?.renderer.info.render.triangles}),
   inspectGate:()=>world?.inspectGate(),
+  programs:()=>world?.renderer.info.programs.map(program=>program.cacheKey)??[],
   exportScene:()=>world?.venue
 };
 try{

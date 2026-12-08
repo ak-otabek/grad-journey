@@ -22,6 +22,41 @@ if (target === app || target.startsWith(app + path.sep)) {
   process.exit(1);
 }
 
+// Every module the app imports, found by following import statements from
+// the entry. Preloading them lets the browser fetch the whole graph at once
+// instead of discovering one level per network round-trip.
+function moduleGraph(entry) {
+  const found = [];
+  const seen = new Set();
+  const pattern = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+\.(?:mjs|js))['"]/g;
+  (function visit(file) {
+    if (seen.has(file) || !fs.existsSync(file)) return;
+    seen.add(file);
+    found.push(file);
+    const text = fs.readFileSync(file, 'utf8');
+    for (const match of text.matchAll(pattern)) visit(path.resolve(path.dirname(file), match[1]));
+  })(entry);
+  return found;
+}
+const modules = moduleGraph(path.join(app, 'tour.mjs')).slice(1);
+// The welcome globe and the campus map need these images. Three.js loads them
+// with crossOrigin="anonymous", so the preloads must match or they download twice.
+const images = [
+  '<link rel="preload" as="image" href="./assets/earth.jpg" crossorigin="anonymous" fetchpriority="high">',
+  '<link rel="preload" as="image" href="./assets/earth-clouds.png" crossorigin="anonymous">',
+  '<link rel="preload" as="image" href="./assets/dhahran-sentinel.jpg" crossorigin="anonymous">',
+  '<link rel="preload" as="image" href="./assets/dhahran-region.jpg" crossorigin="anonymous" fetchpriority="low">',
+  '<link rel="preload" as="fetch" href="./redraw/assets/campus-ink.svg" crossorigin="anonymous">',
+];
+const preloads = [...images, ...modules.map(file => `<link rel="modulepreload" href="./${path.relative(app, file).split(path.sep).join('/')}">`)].join('\n');
+function transform(rel, data) {
+  if (rel !== 'index.html') return data;
+  const html = data.toString('utf8');
+  const entry = '<script type="module" src="./tour.mjs"></script>';
+  if (!html.includes(entry)) throw new Error('index.html no longer loads ./tour.mjs; update build-static.cjs.');
+  return Buffer.from(html.replace('</head>', preloads + '\n</head>'));
+}
+
 const staging = target + '.next';
 fs.rmSync(staging, { recursive: true, force: true });
 let files = 0, raw = 0, brotli = 0;
@@ -38,7 +73,7 @@ let files = 0, raw = 0, brotli = 0;
     if (!served.has(ext) || skipFiles.has(rel)) continue;
     const to = path.join(staging, rel);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    const data = fs.readFileSync(from);
+    const data = transform(rel, fs.readFileSync(from));
     fs.writeFileSync(to, data);
     files++; raw += data.length;
     if (compressible.has(ext) && data.length > 1024) {
@@ -64,5 +99,5 @@ fs.renameSync(staging, target);
 fs.rmSync(previous, { recursive: true, force: true });
 
 const mb = n => (n / 1048576).toFixed(1) + ' MB';
-console.log(`Built ${files} files into ${target}`);
+console.log(`Built ${files} files into ${target} with ${modules.length} module preloads`);
 console.log(`Download per first visit: ${mb(raw)} uncompressed, about ${mb(brotli)} with Brotli.`);

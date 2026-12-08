@@ -203,6 +203,10 @@ function createMarkers(container,onSelect){
   return {replace,position};
 }
 
+// Hands the main thread back between heavy build steps so the welcome globe
+// keeps animating while the campus is assembled.
+const breathe=()=>new Promise(resolve=>setTimeout(resolve,0));
+
 export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setClearColor(0x0a1020,1);
@@ -253,6 +257,7 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
   let highlightSeating,sampleStage,sampleFloodlights;
   for (const [index,name] of [[0,'buildApproach'],[1,'buildBowl']]) {
     const module=parts[index];
+    await breathe();
     if(module.status==='fulfilled'){
       const model=module.value[name](THREE,aerial);
       venue.add(model);
@@ -260,7 +265,9 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
     }
     else console.warn('Scene module unavailable',name,module.reason);
   }
+  await breathe();
   venue.add(registerRedraw(THREE));
+  await breathe();
   const photo = createPhotoCampus();
   const overviewPoint = (point, id) => photo.landmarks.get(id) ?? redrawPoint(point);
   photo.group.visible = false;
@@ -434,11 +441,34 @@ export async function createWorld(container,labelEl,onFailure,onSelect=()=>{}) {
   // arrival animation for several seconds.
   async function warm(draw){
     camera.position.set(1035,3990,3463);camera.lookAt(-305,0,-287);camera.updateMatrixWorld();
-    const fog=scene.fog;
-    const pending=[renderer.compileAsync(scene,camera)];
-    scene.fog=null; // the campus cutout renders without fog, a separate shader variant
-    try{pending.push(renderer.compileAsync(scene,camera));}finally{scene.fog=fog;}
+    // Three.js builds a separate shader for each visible light count and fog
+    // type. Compile the combinations the app renders: the tour (venue and
+    // diploma lights), the dashboard's gate inset (venue only), editorial
+    // stations (neither) and the fog-free campus cutout.
+    // Each setup compiles only the objects that setup actually draws.
+    const setups=[
+      {venue:true,diploma:true,fog:true,objects:scene},
+      {venue:true,diploma:false,fog:true,objects:scene},
+      {venue:false,diploma:false,fog:true,objects:stationVignettes.group},
+      {venue:false,diploma:false,fog:false,objects:photo.group}
+    ];
+    const pending=[];
+    for(const setup of setups){
+      const fog=scene.fog,venueVisible=venue.visible,diplomaVisible=diploma?.group.visible;
+      try{
+        venue.visible=setup.venue;
+        if(diploma)diploma.group.visible=setup.diploma;
+        scene.fog=setup.fog?fog:null;
+        // Builds the programs synchronously; the promise waits for parallel linking.
+        pending.push(renderer.compileAsync(setup.objects,camera,scene));
+      }finally{
+        scene.fog=fog;venue.visible=venueVisible;
+        if(diploma)diploma.group.visible=diplomaVisible;
+      }
+      await breathe();
+    }
     await Promise.all(pending);
+    await breathe();
     const sized=w&&h;
     if(!sized){
       const width=innerWidth,height=innerHeight;

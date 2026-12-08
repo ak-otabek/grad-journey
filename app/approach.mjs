@@ -78,8 +78,36 @@ function average(points) {
   return [x / points.length, z / points.length];
 }
 
+// The coarse undulation is the same for every surface family, and each family
+// always uses the same seed, so both are computed once per page.
+let coarseField = null;
+const surfaceCanvases = new Map();
+function coarseSurface() {
+  if (coarseField) return coarseField;
+  coarseField = new Float64Array(512 * 512);
+  for (let y = 0; y < 512; y += 1) {
+    const bend = Math.sin(y * 0.05) * 1.2, swell = Math.cos(y * 0.062);
+    for (let x = 0; x < 512; x += 1) {
+      coarseField[y * 512 + x] = Math.sin(x * 0.071 + bend) * swell * 3
+        + Math.sin(x * 0.102 - y * 0.121) * 2 + Math.sin(x * 0.19 - y * 0.27) * 1.5;
+    }
+  }
+  return coarseField;
+}
+
 function makeSurfaceCanvas(THREE, family) {
   if (!globalThis.document?.createElement) return null;
+  const canvas = surfaceCanvases.get(family) ?? paintSurface(family);
+  surfaceCanvases.set(family, canvas);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.name = `Original procedural ${family}`;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 12;
+  return texture;
+}
+
+function paintSurface(family) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -92,11 +120,11 @@ function makeSurfaceCanvas(THREE, family) {
     turf: [115, 128, 82],
   };
   const channels = colors[family];
+  const field = coarseSurface();
   for (let y = 0; y < 512; y += 1) {
     for (let x = 0; x < 512; x += 1) {
       const index = (y * 512 + x) * 4;
-      const coarse = Math.sin(x * 0.071 + Math.sin(y * 0.05) * 1.2) * Math.cos(y * 0.062) * 3
-        + Math.sin(x * 0.102 - y * 0.121) * 2 + Math.sin(x * 0.19 - y * 0.27) * 1.5;
+      const coarse = field[y * 512 + x];
       const fine = (rng() - 0.5) * (family === 'asphalt' ? 35 : 23);
       let value = (coarse + fine) * (family === 'polished' ? 0.42 : 1);
       if (family === 'pavers') {
@@ -120,12 +148,7 @@ function makeSurfaceCanvas(THREE, family) {
       ctx.fillRect(rng() * 512, rng() * 512, diameter * 1.65, diameter);
     }
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.name = `Original procedural ${family}`;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 12;
-  return texture;
+  return canvas;
 }
 
 function signCanvas(THREE, title, english, plaque, panelAspect) {
